@@ -20,7 +20,7 @@ class Simulation():
         self._i_bat = []
         self._p_bat_reject = []
 
-        # Dados do supercapacitor
+        # Dados da bateria auxiliar
         self._v_banco_aux = []
         self._p_aux = []
         self._i_aux = []
@@ -31,10 +31,10 @@ class Simulation():
 
         self._batt_aux = Batt()
         self._batt = Batt()
-        # Modo atual da histerese do supercapacitor em relação à bateria
+        # Modo atual da histerese da bateria auxiliar em relação à bateria principal
         # "idle"      : sem troca de potência apenas pela histerese
         # "charge_aux" : bateria absov
-        # "discharge_uc" : supercapacitor descarregando para a bateria
+        # "discharge_uc" : bateria descarrega
         self._aux_hyst_mode = "idle"
         # Contador: segundos em idle com SoC > upper e sem demanda (após N s permite descarga)
         self._idle_upper_nodemand_s = 0
@@ -92,31 +92,6 @@ class Simulation():
                 }
         self._batt_aux.setParams(C, Rcell, Ns, Np, Nm, Vnom, SoC, C_rate_carga, C_rate_descarga)
         
-    """"
-    def setParam_UC(self, C: float, Cap_uc: float, Ns: int, Np: int, Nm : int, Vnom: float, SoC: float, T_m: int) -> None:
-        """"""""
-        Configura parâmetros do supercapacitor
-        :param float C: Capacitância do supercapacitor (F)
-        :param float Cap_uc: Capacidade do supercapacitor (Ah)
-        :param int Ns: Número de supercapacitores em série
-        :param int Np: Número de supercapacitores em paralelo
-        :param int Nm: Número de módulos
-        :param float Vnom: Tensão nominal do supercapacitor (V)
-        :param float SoC: Estado de carga inicial do supercapacitor (%)
-        :param int T_m: Multiplicador da capacidade do banco
-        """"""
-        self._uc_params = {
-            'C': C,
-            'Cap_uc': Cap_uc,
-            'Ns': Ns,
-            'Np': Np,
-            'Nm': Nm,
-            'Vnom': Vnom,
-            'SoC': SoC,
-            'T_m': T_m
-        }
-        self._uc.setParams(C, Cap_uc, Ns, Np, Nm, Vnom, SoC, T_m)
-    """
     def plot_power_distribution(self, data, powers):
         """Plota distribuição de potência"""
         fig, axs = plt.subplots(figsize=(self.fig_width_cm, self.fig_height_cm), nrows=3, ncols=1, sharex=True)
@@ -174,7 +149,7 @@ class Simulation():
         axs[2,0].set_ylabel("Corrente [A]")
         axs[2,0].set_xlabel("Tempo [s]")
         
-        # Supercapacitor (coluna direita)
+        # Bateria Auxiliar (coluna direita)
         axs[0,1].step(time, self._SoC_aux, linewidth=2, color="tab:blue", label="SoC UC")
         axs[0,1].grid()
         axs[0,1].legend(loc="upper right")
@@ -220,7 +195,7 @@ class Simulation():
             SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual = self._batt.updateEnergy(i_bat, 1)
             p_bat_reject = p_bat_reject_1 + p_bat_reject_2
             
-            # Atualiza supercapacitor
+            # Atualiza bateria auxiliar
             i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_bat_aux)
             SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual = self._batt_aux.updateEnergy(i_aux, 1)
             p_aux_reject = p_aux_reject_1 + p_aux_reject_2
@@ -292,13 +267,13 @@ class Simulation():
         # Convenção barramento: power_bat/power_uc > 0 = fornece ao barramento, < 0 = recebe
         V_batt = self._batt_aux.getVoltage()
         I_carga = self._batt_params_aux["C"] * self._batt_params_aux["Np"] * self._batt_params_aux["C_carga"]  # A
-        diff_carga = V_batt * I_carga  # W        # Potência de transferência entre bateria e supercapacitor (W)
+        diff_carga = V_batt * I_carga  # W        
         I_descarga = self._batt_params_aux["C"] * self._batt_params_aux["Np"] * self._batt_params_aux["C_descarga"]  # A
         diff_descarga = V_batt * I_descarga
         
 
         # Atualiza ou mantém o modo atual da histerese
-        if self._aux_hyst_mode == "charge_aux" and self._batt_aux._Np != 0:   #Verifica se o supercapacitor está carregando a bateria e determina limite para parar
+        if self._aux_hyst_mode == "charge_aux" and self._batt_aux._Np != 0:  
             if SoC_aux >= self.upper_limit:
                 # fim do ciclo de carga
                 self._aux_hyst_mode = "idle"
@@ -342,8 +317,8 @@ class Simulation():
         axs[0].legend(loc="upper right")
         axs[0].set_ylabel("SoC [%]")
         
-        # Supercapacitor
-        axs[1].plot(E_aux, linewidth=2, color="tab:orange", label="Supercapacitor")
+        # Bateria Auxiliar
+        axs[1].plot(E_aux, linewidth=2, color="tab:orange", label="Bateria Auxiliar")
         axs[1].grid()
         axs[1].legend(loc="upper right")
         axs[1].set_ylabel("SoC [%]")
@@ -421,7 +396,7 @@ if __name__ == "__main__":
     # ------------------------- Definições do problema -------------------------
     # --------------------------------------------------------------------------
     SoC_aux_ref = 50
-    BH = 0.05
+    BH = 0.5
     Taxa = 0.5
     Pth = 1750
 
@@ -565,8 +540,8 @@ if __name__ == "__main__":
     axs[2, 0].set_xlim([0, sim_time[-1]])
 
 
-    # -------   supercapacitor     -------------
-    axs[0, 1].set_title("Supercapacitor")
+    # -------   bateria auxiliar     -------------
+    axs[0, 1].set_title("Bateria Auxiliar")
     axs[0, 1].plot(time, p_bat_aux_kw, linewidth = 2, label='Potência Bateria Auxiliar', color=color_power)
     axs[0, 1].legend(loc = 'upper right')
     axs[0, 1].grid()
@@ -575,7 +550,7 @@ if __name__ == "__main__":
     axs[1, 1].legend(loc = 'upper right')
     axs[1, 1].grid()
 
-    axs[2, 1].plot(time, np.array(sim._p_aux_reject), linewidth = 2, label='Potência Rejeitada Supercapacitor [kW]', color=color_reject_power)
+    axs[2, 1].plot(time, np.array(sim._p_aux_reject), linewidth = 2, label='Potência Rejeitada Bateria Auxiliar [kW]', color=color_reject_power)
     axs[2, 1].legend(loc = 'upper right')
     axs[2, 1].set_xlabel("Tempo [s]")
     axs[2, 1].grid()
@@ -586,7 +561,7 @@ if __name__ == "__main__":
     plt.show(block=False)
 
     # ----------------------------------------------------------------------------------------------------------------------------------------------------
-    # ----------------------------------------------- Gráfico SoC, Tensão e Corrente: Bateria x Supercapacitor -------------------------------------------------
+    # ----------------------------------------------- Gráfico SoC, Tensão e Corrente: Bateria x Bateria Auxiliar -------------------------------------------------
     # ----------------------------------------------------------------------------------------------------------------------------------------------------
 
     fig, axs = plt.subplots(3, 2, figsize=(fig_width_cm*1.5, fig_height_cm*1.2), sharex=True)
@@ -641,7 +616,7 @@ if __name__ == "__main__":
     pot_simulada_2 = (np.array(sim._p_batt) + np.array(sim._p_aux)) / 1e3  # kW
     plt.plot(time, powers_diesel / 1000, label='Potência Sistema (Diesel) [kW]', color='black')
     plt.plot(time, pot_simulada, label='Potência Administrada Total [kW]', color='tab:blue', linestyle='--')
-    plt.plot(time, pot_simulada_2, label='Potência Bateria + Supercapacitor [kW]', color='tab:red', linestyle='--')
+    plt.plot(time, pot_simulada_2, label='Potência Bateria + Bateria Auxiliar [kW]', color='tab:red', linestyle='--')
     plt.ylabel('Potência [kW]')
     plt.xlabel('Tempo [s]')
     plt.title('Comparação: Potência do Sistema vs. Simulação')
