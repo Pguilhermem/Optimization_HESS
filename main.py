@@ -164,7 +164,7 @@ volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-6) * 41000             # Volume má
 
 # Variáveis para otimização
 SoC_aux_ref = 50
-BH = 4
+BH = 0.5
 Taxa = 0.5
 arquivo = "UMAX_18-10-24.xlsx"
 diretorio_figuras = "Figuras/" + arquivo.split(".")[0]
@@ -678,3 +678,43 @@ if __name__ == "__main__":
         pickle.dump(resultados, archive)
 
     print("Resultados salvos com sucesso em 'resultados.pkl'!")
+
+    # Imprimir resultados
+print("\nResultados da Otimização:")
+print("------------------------")
+for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
+    print(f"\nSolução {i+1}:")
+    try:
+        print(f"Número de modulos de baterias: {int(round(X[i,0]))}")
+        print(f"Número de baterias em paralelo: {int(round(X[i,1]))}")
+        print(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}")
+        print(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}")
+        print(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))}")
+        print(f'Volume ocupado: {(G[i,0] + volume_maximo):,.2f}')        
+        print(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}")
+        with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
+            text_file.write(f"Número de modulos de baterias: {int(round(X[i,0]))}\n")
+            text_file.write(f"Número de baterias em paralelo: {int(round(X[i,1]))}\n")
+            text_file.write(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}\n")
+            text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}\n")
+            text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))} kW\n")
+            text_file.write(f"Volume Ocupado: {(G[i,0] + volume_maximo):,.2f} L \n")            
+            text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}\n")
+    except:
+        print(f"Número de modulos de baterias: {int(round(X[0]))}")
+        print(f"Número de baterias em paralelo: {int(round(X[1]))}")
+        print(f"Número de modulos de supercapacitores: {int(round(X[2]))}")
+        print(f"Número de supercapacitores em paralelo: {int(round(X[3]))}")
+        print(f"Valor limiar de potência: {step_pth * int(round(X[4]))}")
+        print(f'Volume ocupado: {(G[0] + volume_maximo):,.2f}')        
+        print(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}")
+        with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
+            text_file.write(f"Número de modulos de baterias: {int(round(X[0]))}\n")
+            text_file.write(f"Número de baterias em paralelo: {int(round(X[1]))}\n")
+            text_file.write(f"Número de modulos de supercapacitores: {int(round(X[2]))}\n")
+            text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[3]))}\n")
+            text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[4]))} kW\n")
+            text_file.write(f"Volume máximo: {(G[0] + volume_maximo):,.2f} L\n")            
+            text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}\n")
+
+
