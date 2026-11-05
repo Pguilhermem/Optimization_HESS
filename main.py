@@ -142,24 +142,7 @@ i_SoC_aux = 3
 
 # Definição dos parametros do problema
 cot_dolar = 5.30                                                    # Valor sugerido pelo Guilherme
-# Pb = 28.00                                                          # Preço da bateria em dolares (Fonte: data_sources.xlsx)
-# Puc = 53.75                                                         # Preço do supercapacitor em dolares (Fonte: data_sources.xlsx)
-#Pb= 12.8                                                            # Preço da bateria em dolares (Sugestão Guilherme)
-#Puc= 9.75                                                           # Preço do supercapacitor em dolares (Sugestão Guilherme)
-
-#Vb = 0.596                                                          # Volume da bateria em L (Fonte: data_sources.xlsx)
-#Vuc = 0.496                                                         # Volume do supercapacitor em L (Fonte: data_sources.xlsx)
-volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-6) * 41000             # Volume máximo hipotetico, em L. pi * r^2 * h <- volume da bateria de referencia, vezes o numero maximo de baterias de referencias.
-
-#Wb = 1.060                                                          # Peso da bateria em kg (Fonte: data_sources.xlsx)
-#Wuc = 0.460                                                         # Peso do supercapacitor em kg (Fonte: data_sources.xlsx)
-
-
-
-#Cap_b = 40.0                                                        # Capacidade da bateria em Ah
-#T_xb = 6                                                            # Multiplicador da capacidade da bateria
-#Cap_uc = 280.0                                                      # Capacidade do supercapacitor em Ah
-#T_xuc = 8                                                           # Multiplicador da capacidade do supercapacitor
+volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-6) * 41000             # Volume máximo hipotetico, em L. pi * r^2 * h <- volume da bateria de referencia, vezes o numero maximo de baterias de referencia
 
 
 # Variáveis para otimização
@@ -255,9 +238,6 @@ class MyProblem(ElementwiseProblem):
         self._preco_diesel = preco_diesel
         self._cot_dolar = cot_dolar
         self._preco_razao_elepot = preco_razao_elepot
-        #self._Pb = modelos_bateria[0]["preço_usd"]
-        #self._Puc = Puc
-        #self._T_xb = T_xb # C-rate
 
     def setData(self, data: str, sheet: str):
         self._data = data
@@ -275,10 +255,6 @@ class MyProblem(ElementwiseProblem):
         self._preco_diesel = dict["Preco Diesel"]
         self._cot_dolar = dict["Cotacao Dolar"]
         self._preco_razao_elepot = dict["Preco Razao Elepot"]
-        #self._Pb = dict["Preco Bat"]
-        #self._Puc = dict["Preco UC"]
-        #self._T_xb = dict["C-rate"]
-
         print(f"""CONFERENCIA: Preço Diesel         : {self._preco_diesel};
                                Cotação Dolar        : {self._cot_dolar};
                                Preço Elepot:        : {self._preco_razao_elepot};   Corrigido Dolar: {self._preco_razao_elepot * self._cot_dolar}
@@ -398,7 +374,7 @@ class MyProblem(ElementwiseProblem):
                     balanco_mes += -custo_bateria
                     # Se a bateria ultrapassou a contagem de ciclos da vida útil deve ser trocada
                 else:
-                    saude_bat_mensal = sim._batt.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'])
+                    saude_bat_mensal = sim._batt_aux.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'])
                     saude_bat.append(saude_bat_mensal)
                     troca_bat.append(0)
 

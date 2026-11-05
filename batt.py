@@ -87,6 +87,13 @@ class Batt():
             print(f"Erro ao ler LUT: {e}")
             return self._Vnom  # Retorna tensão nominal em caso de erro
 
+    def set_LUT(self, LUT_path: str):
+        self._LUT_path = LUT_path
+        if hasattr(self, "_SoC"):
+            self._v_cel = self.LUT(self._SoC, self._LUT_path)
+            self._v_ocv = self._v_cel * self._Ns * self._Nm
+            self._v_banco = self._v_ocv
+
     def Energy2SoC(self, energy: float) -> float:
         """
         Calcula o SoC da bateria baseado na energia armazenada
@@ -112,9 +119,9 @@ class Batt():
                 delta = 0.0  # Evita raiz de número negativo (saturação de potência)
             i = (self._v_ocv - np.sqrt(delta)) / (2 * self._r_banco)  # Corrente calculada usando a equação quadrática
             i_sat = np.clip(i, -self._C_rate_carga * self._Np * self._C, self._C_rate_descarga * self._Np * self._C)       # Limita corrente usando taxa C
-            i_reject = i - i_sat  
             v_banco = self._v_ocv - self._r_banco * i_sat                                                 # Cálcula tensão do banco                          # Calcula corrente rejeitada
-            p_reject = (i_reject * v_banco)/1000                                                      # Calcula potência rejeitada
+            p_aceitavel = v_banco * i_sat
+            p_reject = (power - p_aceitavel) / 1000                                                      # Calcula potência rejeitada
         return i_sat, p_reject
 
     def getTotalEnergy(self) -> float:
