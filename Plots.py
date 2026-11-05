@@ -8,7 +8,7 @@ import pickle
 from pymoo.config import Config
 Config.warnings['not_compiled'] = False
 from simulation import Simulation
-from main import modelos_bateria, Ns_b, Cap_uc, Ns_uc, T_xuc, SoC_uc_ref, BH, Taxa, step_pth, volume_maximo, horizonte_analise_meses
+from main import modelos_bateria, Ns_b, Ns_aux, SoC_aux_ref, BH, step_pth, volume_maximo, horizonte_analise_meses
 from main import data, sheet, diretorio_figuras, arquivo
 from main import Resultados, MyProblem
 
@@ -29,7 +29,7 @@ saude_bat_Ot = dados_resultados["saude_bat"]
 melhor_vpl_Ot = dados_resultados["melhor_vpl"]
 xl_Ot = dados_resultados["xl"]
 xu_Ot = dados_resultados["xu"]
-saude_uc_Ot = dados_resultados["saude_uc"]
+saude_aux_Ot = dados_resultados["saude_aux"]
 troca_bat_Ot = dados_resultados["troca_bat"]
 melhor_fluxo_caixa_Ot = dados_resultados["melhor_fluxo_caixa"]
 print(f"X: {X}")
@@ -81,6 +81,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
         print(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}")
         print(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))}")
         print(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[i,5]))]['nome']}")
+        print(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[i,6]))]['nome']}")
         print(f'Volume ocupado: {(G[i,0] + volume_maximo):,.2f}')        
         print(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}")
         with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
@@ -90,6 +91,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
             text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}\n")
             text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))} kW\n")
             text_file.write(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[i,5]))]['nome']}\n")
+            text_file.write(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[i,6]))]['nome']}\n")
             text_file.write(f"Volume Ocupado: {(G[i,0] + volume_maximo):,.2f} L \n")            
             text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}\n")
     except:
@@ -99,6 +101,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
         print(f"Número de supercapacitores em paralelo: {int(round(X[3]))}")
         print(f"Valor limiar de potência: {step_pth * int(round(X[4]))}")
         print(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[5]))]['nome']}")
+        print(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[6]))]['nome']}")
         print(f'Volume ocupado: {(G[0] + volume_maximo):,.2f}')        
         print(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}")
         with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
@@ -108,6 +111,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
             text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[3]))}\n")
             text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[4]))} kW\n")
             text_file.write(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[5]))]['nome']}\n")
+            text_file.write(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[6]))]['nome']}\n")
             text_file.write(f"Volume máximo: {(G[0] + volume_maximo):,.2f} L\n")            
             text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}\n")
             
@@ -119,25 +123,27 @@ try:
     idx_best = np.argmin(F[:, 0])  # Menor valor negativo de F => maior VPL
     best_Nm_b = int(round(X[idx_best, 0]))
     best_Np_b = int(round(X[idx_best, 1]))
-    best_Nm_uc = int(round(X[idx_best, 2]))
-    best_Np_uc = int(round(X[idx_best, 3]))
+    best_Nm_aux = int(round(X[idx_best, 2]))
+    best_Np_aux = int(round(X[idx_best, 3]))
     best_Pth = step_pth * int(round(X[idx_best, 4]))
     best_modelo_b = int(round(X[idx_best, 5]))
+    best_modelo_aux = int(round(X[idx_best, 6]))
 except:
     idx_best = np.argmin(F[0])  # Menor valor negativo de F => maior VPL
     best_Nm_b = int(round(X[0]))
     best_Np_b = int(round(X[1]))
-    best_Nm_uc = int(round(X[2]))
-    best_Np_uc = int(round(X[3]))
+    best_Nm_aux = int(round(X[2]))
+    best_Np_aux = int(round(X[3]))
     best_Pth = step_pth * int(round(X[4]))
     best_modelo_b = int(round(X[5]))
+    best_modelo_aux = int(round(X[6]))
 
 
 # Rodar a simulação para a melhor solução
 sim = Simulation()
-sim.configFluxUC2Bat(SoC_uc_ref, BH, Taxa)
+sim.configHist_BattAux(SoC_aux_ref, BH)
 sim.setParam_Batt(C=modelos_bateria[best_modelo_b]['capacidade_Ah'], Rcell=modelos_bateria[best_modelo_b]['R_cell'], Ns=Ns_b, Np=best_Np_b, Nm=best_Nm_b, Vnom=modelos_bateria[best_modelo_b]['tensao_nominal_V'], SoC=50, C_rate_carga=modelos_bateria[best_modelo_b]['c_rate_carga'], C_rate_descarga=modelos_bateria[best_modelo_b]['c_rate_descarga'])
-sim.setParam_UC(C=3400, Cap_uc=Cap_uc, Ns=Ns_uc, Np=best_Np_uc, Nm=best_Nm_uc, Vnom=3, SoC=50, T_m=T_xuc)
+sim.set_Param_Batt_Aux(C=modelos_bateria[best_modelo_b]['capacidade_Ah'], Rcell=modelos_bateria[best_modelo_b]['R_cell'], Ns=Ns_b, Np=best_Np_b, Nm=best_Nm_b, Vnom=modelos_bateria[best_modelo_b]['tensao_nominal_V'], SoC=50, C_rate_carga=modelos_bateria[best_modelo_b]['c_rate_carga'], C_rate_descarga=modelos_bateria[best_modelo_b]['c_rate_descarga'])
 sim.simulate(data, sheet, best_Pth)
 
 # -----------------------------------------------------------------------------------------------------------
@@ -217,7 +223,7 @@ fig, axs = plt.subplots(3, 2, figsize=(fig_width_cm*1.5, fig_height_cm*1.2), sha
 
 # Potência em kW
 p_batt_kw = np.array(sim._p_batt) / 1e3
-p_uc_kw = np.array(sim._p_uc) / 1e3
+p_aux_kw = np.array(sim._p_aux) / 1e3
 
 color_power = "tab:green" 
 color_voltage = "tab:blue"
@@ -245,17 +251,17 @@ axs[2, 0].grid()
 axs[2, 0].set_xlim([0, sim_time[-1]])
 
 
-# -------   supercapacitor     -------------
-axs[0, 1].set_title("Supercapacitor")
-axs[0, 1].plot(time, p_uc_kw, linewidth = 2, label='Potência Supercapacitor', color=color_power)
+# -------   Bateria Auxiliar     -------------
+axs[0, 1].set_title("Bateria Auxiliar")
+axs[0, 1].plot(time, p_aux_kw, linewidth = 2, label='Potência Bateria Auxiliar', color=color_power)
 axs[0, 1].legend(loc = 'upper right')
 axs[0, 1].grid()
 
-axs[1, 1].plot(time, sim._i_uc, linewidth = 2, label='Corrente Supercapacitor', color=color_current)
+axs[1, 1].plot(time, sim._i_aux, linewidth = 2, label='Corrente Bateria Auxiliar', color=color_current)
 axs[1, 1].legend(loc = 'upper right')
 axs[1, 1].grid()
 
-axs[2, 1].plot(time, np.array(sim._p_uc_reject), linewidth = 2, label='Potência Rejeitada Supercapacitor [kW]', color=color_reject_power)
+axs[2, 1].plot(time, np.array(sim._p_aux_reject), linewidth = 2, label='Potência Rejeitada Bateria Auxiliar [kW]', color=color_reject_power)
 axs[2, 1].legend(loc = 'upper right')
 axs[2, 1].set_xlabel("Tempo [s]")
 axs[2, 1].grid()
@@ -309,7 +315,7 @@ plt.savefig(diretorio_figuras + "/" f"{arquivo.split(".")[0]}_03_power_current_v
 plt.show(block=False)
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------- Gráfico SoC, Tensão e Corrente: Bateria x Supercapacitor -------------------------------------------------
+# ----------------------------------------------- Gráfico SoC, Tensão e Corrente: Bateria x Bateria Auxiliar  -------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
 
 fig, axs = plt.subplots(3, 2, figsize=(fig_width_cm*1.5, fig_height_cm*1.2), sharex=True)
@@ -320,7 +326,7 @@ axs[0, 0].set_ylabel(r'SoC [\%]')
 axs[0, 0].legend(loc='upper right')
 axs[0, 0].grid()
 
-axs[0, 1].plot(time, sim._SoC_UC, linewidth = 2, color=color_soc, label='SoC Supercapacitor')
+axs[0, 1].plot(time, sim._SoC_aux, linewidth = 2, color=color_soc, label='SoC Bateria Auxiliar')
 axs[0, 1].legend(loc='upper right')
 axs[0, 1].grid()
 
@@ -330,7 +336,7 @@ axs[1, 0].set_ylabel('Tensão [V]')
 axs[1, 0].legend(loc='upper right')
 axs[1, 0].grid()
 
-axs[1, 1].plot(time, sim._v_banco_uc, linewidth = 2, color=color_voltage, label='Tensão Supercapacitor')
+axs[1, 1].plot(time, sim._v_banco_aux, linewidth = 2, color=color_voltage, label='Tensão Bateria Auxiliar')
 axs[1, 1].legend(loc='upper right')
 axs[1, 1].grid()
 
@@ -342,13 +348,13 @@ axs[2, 0].legend(loc='upper right')
 axs[2, 0].set_xlim([0, time[-1]])
 axs[2, 0].grid()
 
-axs[2, 1].plot(time, sim._i_uc, linewidth = 2, color=color_current, label='Corrente Supercapacitor')
+axs[2, 1].plot(time, sim._i_aux, linewidth = 2, color=color_current, label='Corrente Bateria Auxiliar')
 axs[2, 1].set_xlabel('Tempo [s]')
 axs[2, 1].legend(loc='upper right')
 axs[2, 1].set_xlim([0, time[-1]])
 axs[2, 1].grid()
 
-plt.suptitle('SoC, Tensão e Corrente: Bateria (esq.) x Supercapacitor (dir.)')
+plt.suptitle('SoC, Tensão e Corrente: Bateria (esq.) x Bateria Auxiliar (dir.)')
 plt.tight_layout()
 plt.savefig(diretorio_figuras + "/" f"{arquivo.split(".")[0]}_04_soc_voltage_current.pdf", bbox_inches='tight')
 plt.show(block=False)
@@ -359,7 +365,7 @@ plt.show(block=False)
 # ---------------------------------------------- Comparação entre a potência do diesel e a gerenciada ------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
 plt.figure(figsize=(fig_width_cm, fig_height_cm/1.5))
-p_rej_total = np.array(sim._p_bat_reject) + np.array(sim._p_uc_reject)
+p_rej_total = np.array(sim._p_bat_reject) + np.array(sim._p_aux_reject)
 # Potência medida do sistema (entrada)
 
 
@@ -384,11 +390,11 @@ p_rej_total = np.array(sim._p_bat_reject) + np.array(sim._p_uc_reject)
 # pot_sistema = input_df["fa08_m2amps"] * input_df["fa00_altoutvolts"] / 1000  # kW
 plt.plot(time, powers_diesel / 1000, label='Potência Sistema (Diesel) [kW]', color='black')
 
-# Soma das potências simuladas (bateria + supercapacitor + rejeitada)
-pot_simulada = (np.array(sim._p_batt) + np.array(sim._p_uc) + np.array(p_rej_total) * 1000) / 1e3  # kW
-pot_simulada_2 = (np.array(sim._p_batt) + np.array(sim._p_uc)) / 1e3  # kW
+# Soma das potências simuladas (bateria + Bateria Auxiliar + rejeitada)
+pot_simulada = (np.array(sim._p_batt) + np.array(sim._p_aux) + np.array(p_rej_total) * 1000) / 1e3  # kW
+pot_simulada_2 = (np.array(sim._p_batt) + np.array(sim._p_aux)) / 1e3  # kW
 plt.plot(time, pot_simulada, label='Potência Administrada Total [kW]', color='tab:blue', linestyle='--')
-plt.plot(time, pot_simulada_2, label='Potência Bateria + Supercapacitor [kW]', color='tab:red', linestyle='--')
+plt.plot(time, pot_simulada_2, label='Potência Bateria + Bateria Auxiliar [kW]', color='tab:red', linestyle='--')
 
 plt.ylabel('Potência [kW]')
 plt.xlabel('Tempo [s]')
@@ -447,7 +453,7 @@ plt.savefig(diretorio_figuras + "/" f"{arquivo.split(".")[0]}_07_battery_degrada
 plt.show(block=False)
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------- Gráfico de Degradação do Supercapacitor ------------------------------------------------------------
+# ----------------------------------------------- Gráfico de Degradação do Bateria Auxiliar ------------------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
 # horas_operacao_mes = 24 * taxa_disponibilidade * dias_por_mes
 # capacidade_supercap = np.ones(horizonte_analise_meses)
@@ -459,19 +465,19 @@ plt.show(block=False)
 #         capacidade_supercap[i] = horas
 # print(capacidade_supercap)
 plt.figure(figsize=(fig_width_cm, fig_height_cm/1.5))
-if best_Np_uc == 0:
+if best_Np_aux == 0:
     plt.step(np.arange(horizonte_analise_meses), np.zeros(horizonte_analise_meses), color='tab:blue', where="post")
 else:
-    plt.step(np.arange(horizonte_analise_meses), np.array(saude_uc_Ot) * 100, color='tab:blue', where="post")
+    plt.step(np.arange(horizonte_analise_meses), np.array(saude_aux_Ot) * 100, color='tab:blue', where="post")
     plt.ylim(99, 101)
-plt.title('Degradação do Supercapacitor ao Longo do Tempo')
+plt.title('Degradação do Bateria Auxiliar ao Longo do Tempo')
 plt.xlabel('Meses')
 plt.ylabel(r'Capacidade Residual [\%]')
 
 plt.xlim(0, horizonte_analise_meses)
 plt.grid()
 plt.tight_layout()
-plt.savefig(diretorio_figuras + "/" f"{arquivo.split(".")[0]}_08_supercapacitor_degradation.pdf", bbox_inches='tight')
+plt.savefig(diretorio_figuras + "/" f"{arquivo.split(".")[0]}_08_bateria_auxiliar_degradation.pdf", bbox_inches='tight')
 plt.show(block=True)
 
 # # ----------------------------------------------------------------------------------------------------------------------------------------------------

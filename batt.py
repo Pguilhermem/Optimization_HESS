@@ -24,8 +24,12 @@ class Batt():
         self._C_rate_carga = 6  # Valor padrão para taxa C
         self._C_rate_descarga = 6
         self._r_cell = 0.7e-3  # Resistência interna da célula (Ohms)
-        self._r_banco = self._r_cell * (self._Ns * self._Nm) / self._Np
+        if (self._Np != 0):
+            self._r_banco = self._r_cell * (self._Ns * self._Nm) / self._Np
+        else:
+            self._r_banco = 0
         self._v_banco = self._v_ocv - self._r_banco * 0  # Inicialmente, corrente é zero
+        self._LUT_saude_path = "data\\LUT_saude_batt.csv"
 
     def setParams(self, C: float, Rcell: float, Ns: int, Np: int, Nm: int, Vnom: float, SoC: float, C_rate_carga: float = None, C_rate_descarga: float = None, DoD: float = None) -> None:
         """
@@ -49,7 +53,10 @@ class Batt():
 
         self._C = C
         self._r_cell = Rcell
-        self._r_banco = self._r_cell * (Ns * Nm)/Np
+        if(Np != 0):
+            self._r_banco = self._r_cell * (Ns * Nm)/Np
+        else:
+            self._r_banco = 0
         self._Ns = Ns
         self._Np = Np
         self._Nm = Nm
@@ -79,7 +86,6 @@ class Batt():
         """
         try:
             df = pd.read_csv(LUT_path, sep=";")
-            df["SoC"] = 100 - df["SoC"]  # Inverte SoC para corresponder ao padrão de carga
             indice_proximo = (df['SoC'] - SoC).abs().idxmin() #encontra o ponto mais próximo
             tensao = df.loc[indice_proximo, 'Tensao'] #encontra o valor na tabela
             return float(tensao)
@@ -151,30 +157,41 @@ class Batt():
             i_bat = 0
             p_actual = 0.0
         else:
-            charge = -1 * current * dt / 3600                                   # Converte para horas
-            energy_variation = self._v_ocv * charge                           # Variacao de energia em Wh                             
-            # Calcula nova energia
-            new_energy = self._SoC_Energy + energy_variation                    # Nova energia, considerando a variacao
-            
-            # Limita energia entre mínimo e máximo
-            clip_energy = np.clip(                                               # Limita energia entre 20% e 80%
-                new_energy, 
-                (self._min_SoC/100) * self._total_energy,
-                (self._max_SoC/100) * self._total_energy
+            # 1. Atualiza OCV com o SoC inicial do passo
+            v_cel = self.LUT(self._SoC, self._LUT_path)
+            self._v_ocv = v_cel * self._Ns * self._Nm
+
+            # 2. Calcula variação de energia
+            charge = -current * dt / 3600
+            energy_variation = self._v_ocv * charge
+
+            # 3. Atualiza e limita energia
+            new_energy = self._SoC_Energy + energy_variation
+
+            clip_energy = np.clip(
+                new_energy,
+                (self._min_SoC / 100) * self._total_energy,
+                (self._max_SoC / 100) * self._total_energy
             )
-            p_reject = -1* (((new_energy - clip_energy) * 3600) / dt) / 1000                         # Potência rejeitada (kW)
-            i_bat = -1 * (((clip_energy - self._SoC_Energy) * 3600) / dt) / self._v_ocv
 
-            # Potência efetiva no passo (W): usa variação de energia para balanço exato (evita usar V_final)
-            p_actual = - (clip_energy - self._SoC_Energy) * 3600 / dt
+            # 4. Calcula potência e corrente efetivas
+            p_reject = -((new_energy - clip_energy) * 3600 / dt) / 1000
 
+            i_bat = -((clip_energy - self._SoC_Energy) * 3600 / dt) / self._v_ocv
+
+            p_actual = -(clip_energy - self._SoC_Energy) * 3600 / dt
+
+            # 5. Atualiza o estado da bateria
             self._SoC_Energy = clip_energy
             self._SoC = self.Energy2SoC(clip_energy)
-            v_cel = self.LUT(self._SoC, self._LUT_path)  # Atualiza v_cel usando o SoC atualizado
+
+            # 6. Atualiza OCV com o novo SoC
+            v_cel = self.LUT(self._SoC, self._LUT_path)
             self._v_ocv = v_cel * self._Ns * self._Nm
+
+            # 7. Calcula tensão terminal
             self._v_banco = self._v_ocv - self._r_banco * i_bat
-            self._i_bat = i_bat
-        
+                    
         return self._SoC, self._v_banco, p_reject, i_bat, p_actual
     
     # def verificaPotencia(self, Ed : float, dt : float) -> (float):
@@ -238,7 +255,7 @@ class Batt():
         self._max_SoC = min(100, self._max_SoC)
 
 
-    def batteryHealth(self, cycles_used: int, maximum_cycles: int) -> float:
+    def batteryHealth(self, cycles_used: int, maximum_cycles: int, LUT_saude_path: str = None) -> float:
         """
         Calcula a saúde da bateria baseado no número de ciclos usados
         :param int cycles_used: Número de ciclos usados
@@ -246,14 +263,15 @@ class Batt():
         :return float: Saúde da bateria (%)
         """
         try:
-            df = pd.read_csv("data\\LUT_saude_batt.csv", sep=";")
+            caminho = LUT_saude_path
+            df = pd.read_csv(caminho, sep=";")
             indice_proximo = (df['Ciclos'] - (cycles_used % maximum_cycles)).abs().idxmin()
             health = df.loc[indice_proximo, 'Saude']
             # print(f"Indice: {indice_proximo}    ;   Ciclos: {cycles_used}   ;   Saúde da bateria: {health}%")
             return float(health)
         except Exception as e:
             print("Erro ao ler LUT de saúde da bateria:", e)
-            return e
+            raise
         
     def getVoltage(self) -> float:
         """
@@ -308,7 +326,7 @@ if __name__ == "__main__":
     batt = Batt()
     batt.setParams(40, 0.7e-3, 16, 3, 24, 3.25, 50, 10)
     batt.plotBatterySoCGraph()
-    batt.batteryHealth(2000, 5500)
+    batt.batteryHealth(2000, 5500, "data\\LUT_saude_batt.csv")
     batt.plotBatteryHealthGraph()
 
 

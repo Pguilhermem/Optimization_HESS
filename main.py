@@ -34,7 +34,8 @@ modelos_bateria = {
         "vida_ciclos": 4000,
         "SOC_inicial": 20,
         "R_cell": 0.7e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv"
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     1: {
         "nome": "LFP_60Ah",                 #Genérico para teste
@@ -50,7 +51,8 @@ modelos_bateria = {
         "vida_ciclos": 2000,  
         "SOC_inicial": 20,
         "R_cell": 1e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv"
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     2: {
         "nome": "Na_50Ah",                 #Genérico para teste
@@ -66,7 +68,8 @@ modelos_bateria = {
         "vida_ciclos": 8000,  
         "SOC_inicial": 20,
         "R_cell": 0.5e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv"
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     }
 }
 
@@ -129,12 +132,12 @@ Ns_aux = 16                                                          # Número d
 
 min_Nm_aux = 11                                                      # Número minimo de modulos de supercapacitor
 max_Nm_aux = 31                                                      # Número máximo de modulos de supercapacitor (Não extrapolar 1500 V)
-min_Np_aux = 1                                                       # Número minimo de supercapacitores em paralelo
+min_Np_aux = 0                                                       # Número minimo de supercapacitores em paralelo
 max_Np_aux = 7                                                       # Número máximo de supercapacitores em paralelo
 
 min_Nm_b = 15                                                       # Número minimo de modulos de bateria em serie                                                  
 max_Nm_b = 28                                                       # Número maximo de modulos de bateria em serie (Não extrapolar 1500 V)
-min_Np_b = 1                                                        # Número mínimo de ramos
+min_Np_b = 0                                                        # Número mínimo de ramos
 max_Np_b = 8                                                       # Número máximo de ramos
 
 i_SoC_Bat = 20
@@ -368,26 +371,26 @@ class MyProblem(ElementwiseProblem):
                 # Verifica substituição da bateria
                 numero_ciclos_batt_total +=  round(((max(sim._SoC) - min(sim._SoC)) / 100) * self.ciclos_por_mes)   # Calcula o numero de Full Equivalent Cycles (FEC) já realizados.
                 if (numero_ciclos_batt_total / modelo['vida_ciclos']) - 1 > sum(troca_bat):                           # Necessário realizar a troca da bateria
-                    saude_bat_mensal = sim._batt.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'])
+                    saude_bat_mensal = sim._batt.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'], modelo['LUT_saude'])
                     saude_bat.append(saude_bat_mensal)
                     troca_bat.append(1)
                     balanco_mes += -custo_bateria
                     # Se a bateria ultrapassou a contagem de ciclos da vida útil deve ser trocada
                 else:
-                    saude_bat_mensal = sim._batt_aux.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'])
+                    saude_bat_mensal = sim._batt.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'], modelo['LUT_saude'])
                     saude_bat.append(saude_bat_mensal)
                     troca_bat.append(0)
 
                 # Verifica substituição da segunda bateria
                 numero_ciclos_batt_total_aux +=  round(((max(sim._SoC_aux) - min(sim._SoC_aux)) / 100) * self.ciclos_por_mes)
                 if (numero_ciclos_batt_total_aux / modelo_aux['vida_ciclos']) - 1 > sum(troca_aux):  
-                    saude_aux_mensal = sim._batt_aux.batteryHealth(numero_ciclos_batt_total_aux % modelo_aux['vida_ciclos'], modelo_aux['vida_ciclos'])
+                    saude_aux_mensal = sim._batt_aux.batteryHealth(numero_ciclos_batt_total_aux % modelo_aux['vida_ciclos'], modelo_aux['vida_ciclos'], modelo_aux['LUT_saude'])
                     saude_aux.append(saude_aux_mensal)
                     troca_aux.append(1)
                     balanco_mes += -custo_aux
                     #Se o supercapacitor estiver com sapude abaixo de 80% é trocado por um novo
                 else:
-                    saude_aux_mensal = sim._batt.batteryHealth(numero_ciclos_batt_total_aux % modelo_aux['vida_ciclos'], modelo_aux['vida_ciclos'])
+                    saude_aux_mensal = sim._batt_aux.batteryHealth(numero_ciclos_batt_total_aux % modelo_aux['vida_ciclos'], modelo_aux['vida_ciclos'], modelo_aux['LUT_saude'])
                     saude_aux.append(saude_aux_mensal)
                     troca_aux.append(0)
 
@@ -656,41 +659,41 @@ if __name__ == "__main__":
     print("Resultados salvos com sucesso em 'resultados.pkl'!")
 
     # Imprimir resultados
-print("\nResultados da Otimização:")
-print("------------------------")
-for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
-    print(f"\nSolução {i+1}:")
-    try:
-        print(f"Número de modulos de baterias: {int(round(X[i,0]))}")
-        print(f"Número de baterias em paralelo: {int(round(X[i,1]))}")
-        print(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}")
-        print(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}")
-        print(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))}")
-        print(f'Volume ocupado: {(G[i,0] + volume_maximo):,.2f}')        
-        print(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}")
-        with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
-            text_file.write(f"Número de modulos de baterias: {int(round(X[i,0]))}\n")
-            text_file.write(f"Número de baterias em paralelo: {int(round(X[i,1]))}\n")
-            text_file.write(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}\n")
-            text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}\n")
-            text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))} kW\n")
-            text_file.write(f"Volume Ocupado: {(G[i,0] + volume_maximo):,.2f} L \n")            
-            text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}\n")
-    except:
-        print(f"Número de modulos de baterias: {int(round(X[0]))}")
-        print(f"Número de baterias em paralelo: {int(round(X[1]))}")
-        print(f"Número de modulos de supercapacitores: {int(round(X[2]))}")
-        print(f"Número de supercapacitores em paralelo: {int(round(X[3]))}")
-        print(f"Valor limiar de potência: {step_pth * int(round(X[4]))}")
-        print(f'Volume ocupado: {(G[0] + volume_maximo):,.2f}')        
-        print(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}")
-        with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
-            text_file.write(f"Número de modulos de baterias: {int(round(X[0]))}\n")
-            text_file.write(f"Número de baterias em paralelo: {int(round(X[1]))}\n")
-            text_file.write(f"Número de modulos de supercapacitores: {int(round(X[2]))}\n")
-            text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[3]))}\n")
-            text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[4]))} kW\n")
-            text_file.write(f"Volume máximo: {(G[0] + volume_maximo):,.2f} L\n")            
-            text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}\n")
+    print("\nResultados da Otimização:")
+    print("------------------------")
+    for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
+        print(f"\nSolução {i+1}:")
+        try:
+            print(f"Número de modulos de baterias: {int(round(X[i,0]))}")
+            print(f"Número de baterias em paralelo: {int(round(X[i,1]))}")
+            print(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}")
+            print(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}")
+            print(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))}")
+            print(f'Volume ocupado: {(G[i,0] + volume_maximo):,.2f}')        
+            print(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}")
+            with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
+                text_file.write(f"Número de modulos de baterias: {int(round(X[i,0]))}\n")
+                text_file.write(f"Número de baterias em paralelo: {int(round(X[i,1]))}\n")
+                text_file.write(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}\n")
+                text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}\n")
+                text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))} kW\n")
+                text_file.write(f"Volume Ocupado: {(G[i,0] + volume_maximo):,.2f} L \n")            
+                text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}\n")
+        except:
+            print(f"Número de modulos de baterias: {int(round(X[0]))}")
+            print(f"Número de baterias em paralelo: {int(round(X[1]))}")
+            print(f"Número de modulos de supercapacitores: {int(round(X[2]))}")
+            print(f"Número de supercapacitores em paralelo: {int(round(X[3]))}")
+            print(f"Valor limiar de potência: {step_pth * int(round(X[4]))}")
+            print(f'Volume ocupado: {(G[0] + volume_maximo):,.2f}')        
+            print(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}")
+            with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
+                text_file.write(f"Número de modulos de baterias: {int(round(X[0]))}\n")
+                text_file.write(f"Número de baterias em paralelo: {int(round(X[1]))}\n")
+                text_file.write(f"Número de modulos de supercapacitores: {int(round(X[2]))}\n")
+                text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[3]))}\n")
+                text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[4]))} kW\n")
+                text_file.write(f"Volume máximo: {(G[0] + volume_maximo):,.2f} L\n")            
+                text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}\n")
 
 

@@ -99,6 +99,14 @@ luts = {
     "LUT_05C_Dynamic": "data/LUT_05C_Dynamic.csv"
 }
 
+# Dicionário para análise do impacto dos ciclos de vida útil
+luts_saude = {
+    "LUT_saude_1": "data/LUT_saude_batt.csv",
+    "LUT_saude_2": "data/LUT_saude_batt_sensibilidade.csv",
+}
+
+resultados_saude = {}
+
 # Conferir se todos os arquivos existem
 for nome, caminho in luts.items():
 
@@ -106,8 +114,6 @@ for nome, caminho in luts.items():
         raise FileNotFoundError(f"Arquivo não encontrado: {caminho}")
 
     print(f"Encontrado: {caminho}")
-
-i=0
 
 """
 for i in range(len(modelos_bateria)):
@@ -117,10 +123,6 @@ for i in range(len(modelos_bateria)):
 
 plt.show(block=True)
 """
-
-
-
-
 
 for i, modelo in modelos_bateria.items():
 
@@ -160,6 +162,16 @@ for i, modelo in modelos_bateria.items():
                 current=corrente_carga,
                 dt=dt
             )
+            if t == 0:
+                print(f"\nModelo: {modelo['nome']}")
+                print(f"LUT: {nome_lut}")
+                print(f"SoC: {SoC:.2f}%")
+                print(f"OCV: {batt._v_ocv:.6f} V")
+                print(f"Tensão do banco: {v_banco:.6f} V")
+                print(f"Corrente: {i_bat:.6f} A")
+                print(f"Resistência: {batt._r_banco:.6f} Ohms")
+                v_lut = batt.LUT(20, caminho_lut)
+                print(f"Tensão esperada pela LUT em 20%: {v_lut:.6f} V")
 
             historico_tensao.append(v_banco)
             if t in [0, 1, 100, 1000, 3599]:
@@ -214,6 +226,72 @@ for i, modelo in modelos_bateria.items():
     plt.xlabel("Tempo (s)")
     plt.ylabel("Tensão no banco (V)")
     plt.title(f"Comparação das LUTs - {modelo['nome']}")
+    plt.grid()
+    plt.legend()
+    plt.tight_layout()
+
+plt.show(block=False)
+
+
+# SAÚDE DA BATERIA
+
+
+for i, modelo in modelos_bateria.items():
+
+    maximum_cycles = modelo["vida_ciclos"]
+
+    # Define a resolução da análise
+    passo = max(1, maximum_cycles // 500)
+
+    ciclos = list(range(0, maximum_cycles, passo))
+
+    for nome_lut, caminho_lut in luts_saude.items():
+
+        batt = Batt()
+
+        historico_saude = []
+
+        for ciclo in ciclos:
+
+            saude = batt.batteryHealth(
+                cycles_used=ciclo,
+                maximum_cycles=maximum_cycles,
+                LUT_saude_path=caminho_lut
+            )
+
+            historico_saude.append(saude)
+
+        chave = f"{modelo['nome']}_{nome_lut}"
+
+        resultados_saude[chave] = historico_saude
+
+        print(
+            f"{modelo['nome']} | {nome_lut} | "
+            f"Saúde inicial: {historico_saude[0]:.2f}% | "
+            f"Saúde final: {historico_saude[-1]:.2f}%"
+        )
+
+
+# Gerar um gráfico para cada modelo de bateria
+for i, modelo in modelos_bateria.items():
+
+    plt.figure(figsize=(10, 5))
+
+    for nome_lut in luts_saude.keys():
+
+        chave = f"{modelo['nome']}_{nome_lut}"
+
+        saude = resultados_saude[chave]
+
+        maximum_cycles = modelo["vida_ciclos"]
+        passo = max(1, maximum_cycles // 500)
+        ciclos = list(range(0, maximum_cycles, passo))
+
+        plt.plot(ciclos, saude, label=nome_lut)
+
+    plt.xlabel("Ciclos utilizados")
+    plt.ylabel("Saúde da bateria (%)")
+    plt.title(f"Comparação das LUTs de saúde - {modelo['nome']}")
     plt.grid()
     plt.legend()
     plt.tight_layout()

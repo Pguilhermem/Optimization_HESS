@@ -249,7 +249,7 @@ class Simulation():
         :param step_index: Índice do passo (opcional; usado para descarga no final do perfil)
         :param total_steps: Total de passos (opcional)
         """
-        # Estratégia: UC absorve potências de pico e a bateria gerencia o SoC do UC
+        # Estratégia: Bateria Auxiliar absorve potências de pico e a bateria gerencia o SoC do UC
         power = power * 1000          # Conversão para W
         threshold = threshold * 1000  # Conversão para W
 
