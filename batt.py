@@ -1,35 +1,45 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import os
 
 class Batt():
     fig_width_cm = 24/2.4
     fig_height_cm = 18/2.4
 
     def __init__(self):
-        """Inicializa uma bateria com valores padrão"""
-        self._C = 40
-        self._Ns = 16
-        self._Np = 3
-        self._Nm = 24
-        self._Vnom = 3.25
-        self._SoC = 50
-        self._LUT_path = "data\\LUT_batt.csv"
-        self._min_SoC = 20                                                                          # SoC mínimo permitido (%) - DoD 20%
-        self._max_SoC = 80                                                                          # SoC máximo permitido (%) - DoD 20%
-        self._v_cel = self.LUT(self._SoC, self._LUT_path)                                           # Calcula v_cel usando o SoC inicial
-        self._v_ocv = self._v_cel * self._Ns * self._Nm
-        self._total_energy = (self._Np * self._C) * (self._Ns * self._Nm * self._Vnom)              # Wh
-        self._SoC_Energy = (self._SoC/100) * self._total_energy
-        self._C_rate_carga = 6  # Valor padrão para taxa C
-        self._C_rate_descarga = 6
-        self._r_cell = 0.7e-3  # Resistência interna da célula (Ohms)
-        if (self._Np != 0):
-            self._r_banco = self._r_cell * (self._Ns * self._Nm) / self._Np
-        else:
-            self._r_banco = 0
-        self._v_banco = self._v_ocv - self._r_banco * 0  # Inicialmente, corrente é zero
-        self._LUT_saude_path = "data\\LUT_saude_batt.csv"
+            """Inicializa os atributos da bateria."""
+
+            # Parâmetros da bateria
+            self._C = None
+            self._Ns = None
+            self._Np = None
+            self._Nm = None
+            self._Vnom = None
+
+            # Estado inicial
+            self._SoC = 50
+
+            # Limites operacionais
+            self._min_SoC = 20
+            self._max_SoC = 80
+
+            # Parâmetros elétricos
+            self._C_rate_carga = None
+            self._C_rate_descarga = None
+            self._r_cell = 0.7e-3
+
+            # LUTs
+            self._LUT_path = None
+            self._LUT_saude_path = None
+
+            # Variáveis calculadas
+            self._v_cel = None
+            self._v_ocv = None
+            self._total_energy = None
+            self._SoC_Energy = None
+            self._r_banco = None
+            self._v_banco = None
 
     def setParams(self, C: float, Rcell: float, Ns: int, Np: int, Nm: int, Vnom: float, SoC: float, C_rate_carga: float = None, C_rate_descarga: float = None, DoD: float = None) -> None:
         """
@@ -62,11 +72,8 @@ class Batt():
         self._Nm = Nm
         self._Vnom = Vnom
         self._SoC = SoC
-        self._v_cel = self.LUT(self._SoC, self._LUT_path)  # Calcula v_cel usando o SoC inicial
-        self._v_ocv = self._v_cel * self._Ns * self._Nm
         self._total_energy = (Np * C) * (Ns * Nm * Vnom)  # Wh
         self._SoC_Energy = (SoC/100) * self._total_energy
-        self._v_banco = self._v_ocv - self._r_banco * 0  # Inicialmente, corrente é zero
         if C_rate_carga is not None:
             self._C_rate_carga = C_rate_carga
         if C_rate_descarga is not None:
@@ -90,16 +97,34 @@ class Batt():
             tensao = df.loc[indice_proximo, 'Tensao'] #encontra o valor na tabela
             return float(tensao)
         except Exception as e:
-            print(f"Erro ao ler LUT: {e}")
-            return self._Vnom  # Retorna tensão nominal em caso de erro
+            raise ValueError(f"Erro ao carregar LUT '{LUT_path}': {e}")
 
     def set_LUT(self, LUT_path: str):
         self._LUT_path = LUT_path
-        if hasattr(self, "_SoC"):
+
+        try:
+            if not isinstance(LUT_path, str) or not LUT_path.strip():
+                raise TypeError("O caminho da LUT deve ser uma string não vazia.")
+
+            if not os.path.isfile(LUT_path):
+                raise FileNotFoundError(f"Arquivo LUT não encontrado: {LUT_path}")
+            if self._SoC is None:
+                raise ValueError("SoC não foi configurado.")
+
+            if self._Ns is None or self._Ns <= 0:
+                raise ValueError("Ns deve ser um número positivo.")
+
+            if self._Nm is None or self._Nm <= 0:
+                raise ValueError("Nm deve ser um número positivo.")
+
             self._v_cel = self.LUT(self._SoC, self._LUT_path)
             self._v_ocv = self._v_cel * self._Ns * self._Nm
-            self._v_banco = self._v_ocv
 
+            # Inicialmente, corrente zero
+            self._v_banco = self._v_ocv - self._r_banco * 0
+
+        except (ValueError, TypeError) as e:
+            raise ValueError(f"Erro ao configurar a LUT da bateria: {e}")
     def Energy2SoC(self, energy: float) -> float:
         """
         Calcula o SoC da bateria baseado na energia armazenada
@@ -158,8 +183,8 @@ class Batt():
             p_actual = 0.0
         else:
             # 1. Atualiza OCV com o SoC inicial do passo
-            v_cel = self.LUT(self._SoC, self._LUT_path)
-            self._v_ocv = v_cel * self._Ns * self._Nm
+            self._v_cel = self.LUT(self._SoC, self._LUT_path)
+            self._v_ocv = self._v_cel * self._Ns * self._Nm
 
             # 2. Calcula variação de energia
             charge = -current * dt / 3600
@@ -186,8 +211,8 @@ class Batt():
             self._SoC = self.Energy2SoC(clip_energy)
 
             # 6. Atualiza OCV com o novo SoC
-            v_cel = self.LUT(self._SoC, self._LUT_path)
-            self._v_ocv = v_cel * self._Ns * self._Nm
+            self._v_cel = self.LUT(self._SoC, self._LUT_path)
+            self._v_ocv = self._v_cel * self._Ns * self._Nm
 
             # 7. Calcula tensão terminal
             self._v_banco = self._v_ocv - self._r_banco * i_bat
@@ -263,8 +288,8 @@ class Batt():
         :return float: Saúde da bateria (%)
         """
         try:
-            caminho = LUT_saude_path
-            df = pd.read_csv(caminho, sep=";")
+            self._LUT_saude_path = LUT_saude_path
+            df = pd.read_csv(self._LUT_saude_path, sep=";")
             indice_proximo = (df['Ciclos'] - (cycles_used % maximum_cycles)).abs().idxmin()
             health = df.loc[indice_proximo, 'Saude']
             # print(f"Indice: {indice_proximo}    ;   Ciclos: {cycles_used}   ;   Saúde da bateria: {health}%")
@@ -284,7 +309,7 @@ class Batt():
         Plota o gráfico de Tensão x SoC da bateria
         """
         try:
-            df = pd.read_csv("data\\LUT_batt.csv", sep=";")
+            df = pd.read_csv(self._LUT_path, sep=";")
             df["SoC"] = 100 - df["SoC"]  # Inverte SoC para corresponder ao padrão de carga
             plt.figure(figsize=(self.fig_width_cm, self.fig_height_cm/1.5))
             plt.plot(df['SoC'], df['Tensao'], color = 'tab:blue', linewidth = 2, label = "Tensão da bateria")
@@ -305,7 +330,7 @@ class Batt():
         Plota o gráfico de saúde da bateria
         """
         try:
-            df = pd.read_csv("data\\LUT_saude_batt.csv", sep=";")
+            df = pd.read_csv(self._LUT_saude_path, sep=";")
             df.sort_values(by='Ciclos', inplace=True)
             plt.figure(figsize=(self.fig_width_cm, self.fig_height_cm/1.5))
             plt.plot(df['Ciclos'], df['Saude'], color = 'tab:blue', linewidth = 2, label = "Saúde da bateria")
@@ -325,6 +350,7 @@ class Batt():
 if __name__ == "__main__":
     batt = Batt()
     batt.setParams(40, 0.7e-3, 16, 3, 24, 3.25, 50, 10)
+    batt.set_LUT("data\\LUT_batt.csv")
     batt.plotBatterySoCGraph()
     batt.batteryHealth(2000, 5500, "data\\LUT_saude_batt.csv")
     batt.plotBatteryHealthGraph()

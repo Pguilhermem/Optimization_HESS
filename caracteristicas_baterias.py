@@ -130,10 +130,6 @@ for i, modelo in modelos_bateria.items():
 
         batt = Batt()
 
-        # Carregar LUT
-        batt.set_LUT(caminho_lut)  # Ajustar ao nome do seu método
-        print(f"\n{nome_lut}")
-
         # Corrente de carregamento
         corrente_carga = -modelo["capacidade_Ah"] * modelo["c_rate"]
 
@@ -149,6 +145,8 @@ for i, modelo in modelos_bateria.items():
             C_rate_carga=modelo["c_rate"],
             C_rate_descarga=modelo["c_rate"]
         )
+        batt.set_LUT(caminho_lut)  # Ajustar ao nome do seu método
+        print(f"\n{nome_lut}")
 
         # Variáveis acumuladoras
         energy_recovered = 0.0

@@ -142,8 +142,31 @@ except:
 # Rodar a simulação para a melhor solução
 sim = Simulation()
 sim.configHist_BattAux(SoC_aux_ref, BH)
-sim.setParam_Batt(C=modelos_bateria[best_modelo_b]['capacidade_Ah'], Rcell=modelos_bateria[best_modelo_b]['R_cell'], Ns=Ns_b, Np=best_Np_b, Nm=best_Nm_b, Vnom=modelos_bateria[best_modelo_b]['tensao_nominal_V'], SoC=50, C_rate_carga=modelos_bateria[best_modelo_b]['c_rate_carga'], C_rate_descarga=modelos_bateria[best_modelo_b]['c_rate_descarga'])
-sim.set_Param_Batt_Aux(C=modelos_bateria[best_modelo_b]['capacidade_Ah'], Rcell=modelos_bateria[best_modelo_b]['R_cell'], Ns=Ns_b, Np=best_Np_b, Nm=best_Nm_b, Vnom=modelos_bateria[best_modelo_b]['tensao_nominal_V'], SoC=50, C_rate_carga=modelos_bateria[best_modelo_b]['c_rate_carga'], C_rate_descarga=modelos_bateria[best_modelo_b]['c_rate_descarga'])
+sim.setParam_Batt(
+    C=modelos_bateria[best_modelo_b]['capacidade_Ah'],
+    Rcell=modelos_bateria[best_modelo_b]['R_cell'],
+    Ns=Ns_b,
+    Np=best_Np_b,
+    Nm=best_Nm_b,
+    Vnom=modelos_bateria[best_modelo_b]['tensao_nominal_V'],
+    SoC=50,
+    C_rate_carga=modelos_bateria[best_modelo_b]['c_rate_carga'],
+    C_rate_descarga=modelos_bateria[best_modelo_b]['c_rate_descarga'],
+    LUT_path=modelos_bateria[best_modelo_b]['LUT']
+)
+
+sim.set_Param_Batt_Aux(
+    C=modelos_bateria[best_modelo_aux]['capacidade_Ah'],
+    Rcell=modelos_bateria[best_modelo_aux]['R_cell'],
+    Ns=Ns_b,
+    Np=best_Np_aux,
+    Nm=best_Nm_aux,
+    Vnom=modelos_bateria[best_modelo_aux]['tensao_nominal_V'],
+    SoC=50,
+    C_rate_carga=modelos_bateria[best_modelo_aux]['c_rate_carga'],
+    C_rate_descarga=modelos_bateria[best_modelo_aux]['c_rate_descarga'],
+    LUT_path=modelos_bateria[best_modelo_aux]['LUT']
+)
 sim.simulate(data, sheet, best_Pth)
 
 # -----------------------------------------------------------------------------------------------------------

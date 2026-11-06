@@ -52,7 +52,7 @@ class Simulation():
         self._hysteresis_flag = 0
         self._aux_hyst_mode_vector = []
 
-    def setParam_Batt(self, C: float, Rcell: float, Ns: int, Np: int, Nm: int, Vnom: float, SoC: float, C_rate_carga: int, C_rate_descarga:int) -> None:
+    def setParam_Batt(self, C: float, Rcell: float, Ns: int, Np: int, Nm: int, Vnom: float, SoC: float, C_rate_carga: int, C_rate_descarga:int, LUT_path: str) -> None:
         """
         Configura parâmetros da bateria
         :param float C: Taxa de descarga da bateria (Ah)
@@ -74,11 +74,12 @@ class Simulation():
             'Vnom': Vnom,
             'SoC': SoC,
             'C_carga': C_rate_carga,
-            'C_descarga': C_rate_descarga
+            'C_descarga': C_rate_descarga,
         }
         self._batt.setParams(C, Rcell, Ns, Np, Nm, Vnom, SoC, C_rate_carga, C_rate_descarga)
+        self._batt.set_LUT(LUT_path)
 
-    def set_Param_Batt_Aux (self, C: float, Rcell: float, Ns: int, Np: int, Nm: int, Vnom: float, SoC: float, C_rate_carga: int, C_rate_descarga:int) -> None:
+    def set_Param_Batt_Aux (self, C: float, Rcell: float, Ns: int, Np: int, Nm: int, Vnom: float, SoC: float, C_rate_carga: int, C_rate_descarga:int, LUT_path: str) -> None:
         self._batt_params_aux = {
                     'C': C,
                     'Rcell': Rcell,
@@ -91,6 +92,7 @@ class Simulation():
                     'C_descarga': C_rate_descarga
                 }
         self._batt_aux.setParams(C, Rcell, Ns, Np, Nm, Vnom, SoC, C_rate_carga, C_rate_descarga)
+        self._batt_aux.set_LUT(LUT_path)
         
     def plot_power_distribution(self, data, powers):
         """Plota distribuição de potência"""
@@ -119,7 +121,7 @@ class Simulation():
         """Plota LUT da bateria"""
         df = pd.read_csv(LUT_path, sep=";")
         plt.figure(figsize=(self.fig_width_cm, self.fig_height_cm/2))
-        plt.plot(100 - df["SoC"], df["Tensao"], color = 'tab:blue', linewidth = 2, label = "LUT Bateria")   
+        plt.plot(df["SoC"], df["Tensao"],color='tab:blue', linewidth=2, label="LUT Bateria")  
         plt.grid()
         plt.legend(loc="upper left")
         plt.ylabel("Tensão [V]")
@@ -409,7 +411,8 @@ if __name__ == "__main__":
         "Vnom"  :   3.25,
         "SoC"   :   50,
         "C_carga"   :   6,
-        "C_descarga" : 6
+        "C_descarga" : 6,
+        "LUT": "data\\LUT_batt.csv"
     }
 
     params_batt_aux = {
@@ -421,7 +424,8 @@ if __name__ == "__main__":
         "Vnom"  :   3.25,
         "SoC"   :   50,
         "C_carga"   :  1,
-        "C_descarga" : 1
+        "C_descarga" : 1,
+        "LUT": "data\\LUT_batt.csv"
     }
 
     # --------------------------------------------------------------------------
@@ -438,7 +442,8 @@ if __name__ == "__main__":
                       Vnom  =   params_batt["Vnom"], 
                       SoC   =   params_batt["SoC"], 
                       C_rate_carga   =   params_batt["C_carga"],
-                      C_rate_descarga = params_batt["C_descarga"])
+                      C_rate_descarga = params_batt["C_descarga"],
+                      LUT_path = params_batt["LUT"])
     
     sim.set_Param_Batt_Aux(C      =   params_batt_aux["C"], 
                            Rcell  =   params_batt_aux["R_cell"],
@@ -448,7 +453,8 @@ if __name__ == "__main__":
                            Vnom   =   params_batt_aux["Vnom"], 
                            SoC    =   params_batt_aux["SoC"], 
                            C_rate_carga    =   params_batt_aux["C_carga"],
-                           C_rate_descarga =   params_batt_aux["C_descarga"])
+                           C_rate_descarga =   params_batt_aux["C_descarga"],
+                           LUT_path= params_batt_aux["LUT"])
     
     sim.simulate(data, sheet, Pth)
 
