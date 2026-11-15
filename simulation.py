@@ -4,6 +4,7 @@ import numpy as np
 from batt import Batt
 from time import sleep
 import tabulate
+from scipy import signal
 
 class Simulation():
     def __init__(self):
@@ -41,6 +42,8 @@ class Simulation():
         # True se entramos em discharge_uc sem demanda; não interromper até lower_limit
         self._discharge_started_by_timer = False
         self._batt_aux_diff = []
+
+        
         
     def configHist_BattAux(self, SoC_aux_ref : float, BH : float) -> None:
         
@@ -171,7 +174,7 @@ class Simulation():
         plt.tight_layout()
         plt.show()
 
-    def simulate(self, data: str, sheet: str, threshold : float) -> None:
+    def simulate(self, data: str, sheet: str, fc:float) -> None:
         """Executa simulação
         :param str data: Caminho para arquivo de dados
         :param str sheet: Nome da planilha
@@ -188,17 +191,18 @@ class Simulation():
         
         self._idle_upper_nodemand_s = 0
         self._discharge_started_by_timer = False
+        tempo = data["Time"].to_numpy()
+        power_bat, power_bat_aux = self.supervisory_control(powers, tempo, fc)
         # Simulação
         for i, power in enumerate(powers):
-            power_bat, power_bat_aux = self.supervisory_control(power, threshold, step_index=i, total_steps=len(powers))
             
             # Atualiza bateria
-            i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat)
+            i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat[i])
             SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual = self._batt.updateEnergy(i_bat, 1)
             p_bat_reject = p_bat_reject_1 + p_bat_reject_2
             
             # Atualiza bateria auxiliar
-            i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_bat_aux)
+            i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_bat_aux[i])
             SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual = self._batt_aux.updateEnergy(i_aux, 1)
             p_aux_reject = p_aux_reject_1 + p_aux_reject_2
 
@@ -243,7 +247,7 @@ class Simulation():
         # self.plot_results(data["Time"])
         
 
-    def supervisory_control(self, power: float, threshold : float, step_index: int = None, total_steps: int = None) -> tuple[float, float]:
+    def supervisory_control(self, power: np.ndarray, tempo: np.ndarray, fc: float) -> tuple[np.ndarray, np.ndarray]:
         """
         Estratégia de controle para distribuição de potência
         :param float power: Potência atual (kW)
@@ -252,10 +256,40 @@ class Simulation():
         :param total_steps: Total de passos (opcional)
         """
         # Estratégia: Bateria Auxiliar absorve potências de pico e a bateria gerencia o SoC do UC
-        power = power * 1000          # Conversão para W
+        power = np.asarray(power, dtype=float) * 1000
+        tempo = np.asarray(tempo, dtype=float)
+        if fc <= 0:
+            raise ValueError("A frequência de corte deve ser positiva.")
+        if self._batt_aux._Np == 0:
+            self._aux_hyst_mode_vector.extend(["idle"] * len(power))
+            return power, np.zeros_like(power)
+        # Constante de tempo para receber a frequencia de corte
+        tau = 1 / (2 * np.pi * fc)
+
+        # Função de Transferencia do filtro
+        sistema = signal.TransferFunction(
+            [1],
+            [tau, 1]
+        )
+
+        # Simular passagem da potência no filtro
+        _, power_filtrada, _ = signal.lsim(
+            sistema,
+            U=power,
+            T=tempo
+        )
+
+        power_bat = power_filtrada
+
+        power_bat_aux = power - power_bat
+
+        return power_bat, power_bat_aux
+        """
         threshold = threshold * 1000  # Conversão para W
 
         SoC_aux = self._batt_aux.getSoC()
+
+
 
         # 1) Controle de pico de potência no barramento
         if abs(power) > threshold and self._batt_aux._Np != 0:                                #Análise se o sitema precisa o receber ou entregar potência
@@ -306,7 +340,7 @@ class Simulation():
         power_bat_aux = 0
         power_bat = power
         return power_bat, power_bat_aux
-            
+        """
     
     
     def plot_energy_profile(self,df, E_bat, E_aux):
@@ -456,7 +490,7 @@ if __name__ == "__main__":
                            C_rate_descarga =   params_batt_aux["C_descarga"],
                            LUT_path= params_batt_aux["LUT"])
     
-    sim.simulate(data, sheet, Pth)
+    sim.simulate(data, sheet)
 
 
     fig_width_cm = 24/2.4

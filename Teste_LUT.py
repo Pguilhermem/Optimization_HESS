@@ -6,8 +6,9 @@ import os
 import numpy as np
 
 modelos_bateria = {
+    # LFP 40 Ah
     0: {
-        "nome": "LFP_40Ah",
+        "nome": "LFP_40Ah_3.2V",
         "quimica": "LFP",
         "capacidade_Ah": 40,
         "tensao_nominal_V": 3.2,
@@ -15,33 +16,139 @@ modelos_bateria = {
         "c_rate_carga": 6,
         "c_rate_descarga": 6,
         "preco_usd": 36.62,
-        "volume_m3": 0.596e-3,    #L, Volume da célula?
-        "peso_kg": 1.085,       #kg
+        "volume_m3": 0.596e-3,
+        "peso_kg": 1.085,
         "vida_ciclos": 4000,
         "SOC_inicial": 20,
-        "R_cell": 0.7e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "R_cell": 0.7e-3,
+        "LUT": "data\\LUT_constante_3.2.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     1: {
-        "nome": "LFP_60Ah",                 #Genérico para teste
+        "nome": "LFP_40Ah_2.0V",
+        "quimica": "LFP",
+        "capacidade_Ah": 40,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 6,
+        "c_rate_descarga": 6,
+        "preco_usd": 36.62,
+        "volume_m3": 0.596e-3,
+        "peso_kg": 1.085,
+        "vida_ciclos": 4000,
+        "SOC_inicial": 20,
+        "R_cell": 0.7e-3,
+        "LUT": "data\\LUT_constante_2.0.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    2: {
+        "nome": "LFP_40Ah_2.5V",
+        "quimica": "LFP",
+        "capacidade_Ah": 40,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 6,
+        "c_rate_descarga": 6,
+        "preco_usd": 36.62,
+        "volume_m3": 0.596e-3,
+        "peso_kg": 1.085,
+        "vida_ciclos": 4000,
+        "SOC_inicial": 20,
+        "R_cell": 0.7e-3,
+        "LUT": "data\\LUT_constante_2.5.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    3: {
+        "nome": "LFP_40Ah_3.65V",
+        "quimica": "LFP",
+        "capacidade_Ah": 40,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 6,
+        "c_rate_descarga": 6,
+        "preco_usd": 36.62,
+        "volume_m3": 0.596e-3,
+        "peso_kg": 1.085,
+        "vida_ciclos": 4000,
+        "SOC_inicial": 20,
+        "R_cell": 0.7e-3,
+        "LUT": "data\\LUT_constante_3.65.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+
+    # LFP 60 Ah
+    4: {
+        "nome": "LFP_60Ah_3.2V",
         "quimica": "LFP",
         "capacidade_Ah": 60,
         "tensao_nominal_V": 3.2,
         "tensao_maxima_V": 3.65,
         "c_rate_carga": 4,
-        "c_rate_descarga":4,
+        "c_rate_descarga": 4,
         "preco_usd": 28.5,
-        "volume_m3": 0.754e-3,    #L
-        "peso_kg": 1.5,       #kg
-        "vida_ciclos": 2000,  
+        "volume_m3": 0.754e-3,
+        "peso_kg": 1.5,
+        "vida_ciclos": 2000,
         "SOC_inicial": 20,
-        "R_cell": 1e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "R_cell": 1e-3,
+        "LUT": "data\\LUT_constante_3.2.csv",
+        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
     },
-    2: {
-        "nome": "Na_50Ah",                 #Genérico para teste
+    5: {
+        "nome": "LFP_60Ah_2.0V",
+        "quimica": "LFP",
+        "capacidade_Ah": 60,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 4,
+        "c_rate_descarga": 4,
+        "preco_usd": 28.5,
+        "volume_m3": 0.754e-3,
+        "peso_kg": 1.5,
+        "vida_ciclos": 2000,
+        "SOC_inicial": 20,
+        "R_cell": 1e-3,
+        "LUT": "data\\LUT_constante_2.0.csv",
+        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
+    },
+    6: {
+        "nome": "LFP_60Ah_2.5V",
+        "quimica": "LFP",
+        "capacidade_Ah": 60,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 4,
+        "c_rate_descarga": 4,
+        "preco_usd": 28.5,
+        "volume_m3": 0.754e-3,
+        "peso_kg": 1.5,
+        "vida_ciclos": 2000,
+        "SOC_inicial": 20,
+        "R_cell": 1e-3,
+        "LUT": "data\\LUT_constante_2.5.csv",
+        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
+    },
+    7: {
+        "nome": "LFP_60Ah_3.65V",
+        "quimica": "LFP",
+        "capacidade_Ah": 60,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 4,
+        "c_rate_descarga": 4,
+        "preco_usd": 28.5,
+        "volume_m3": 0.754e-3,
+        "peso_kg": 1.5,
+        "vida_ciclos": 2000,
+        "SOC_inicial": 20,
+        "R_cell": 1e-3,
+        "LUT": "data\\LUT_constante_3.65.csv",
+        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
+    },
+
+    # Na 50 Ah
+    8: {
+        "nome": "Na_50Ah_3.5V",
         "quimica": "Na",
         "capacidade_Ah": 50,
         "tensao_nominal_V": 2.85,
@@ -49,34 +156,49 @@ modelos_bateria = {
         "c_rate_carga": 0.5,
         "c_rate_descarga": 0.5,
         "preco_usd": 27.5,
-        "volume_m3": 0.955e-3,    #L
-        "peso_kg": 1.65,       #kg
-        "vida_ciclos": 8000,  
+        "volume_m3": 0.955e-3,
+        "peso_kg": 1.65,
+        "vida_ciclos": 6000,
         "SOC_inicial": 20,
-        "R_cell": 0.5e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "R_cell": 0.5e-3,
+        "LUT": "data\\LUT_constante_3.5.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD100.csv"
     },
-    20: {
-        "nome": "LFP_40Ah",
-        "quimica": "LFP",
-        "capacidade_Ah": 40,
-        "tensao_nominal_V": 3.2,
-        "tensao_maxima_V": 3.65,
-        "c_rate_carga": 6,
-        "c_rate_descarga": 6,
-        "preco_usd": 36.62,
-        "volume_m3": 0.596e-3,    #L, Volume da célula?
-        "peso_kg": 1.085,       #kg
-        "vida_ciclos": 4000,
+    9: {
+        "nome": "Na_50Ah_2.85V",
+        "quimica": "Na",
+        "capacidade_Ah": 50,
+        "tensao_nominal_V": 2.85,
+        "tensao_maxima_V": 3.5,
+        "c_rate_carga": 0.5,
+        "c_rate_descarga": 0.5,
+        "preco_usd": 27.5,
+        "volume_m3": 0.955e-3,
+        "peso_kg": 1.65,
+        "vida_ciclos": 6000,
         "SOC_inicial": 20,
-        "R_cell": 0.7e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "R_cell": 0.5e-3,
+        "LUT": "data\\LUT_constante_2.85.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD100.csv"
+    },
+    10: {
+        "nome": "Na_50Ah_1.5V",
+        "quimica": "Na",
+        "capacidade_Ah": 50,
+        "tensao_nominal_V": 2.85,
+        "tensao_maxima_V": 3.5,
+        "c_rate_carga": 0.5,
+        "c_rate_descarga": 0.5,
+        "preco_usd": 27.5,
+        "volume_m3": 0.955e-3,
+        "peso_kg": 1.65,
+        "vida_ciclos": 6000,
+        "SOC_inicial": 20,
+        "R_cell": 0.5e-3,
+        "LUT": "data\\LUT_constante_1.5.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD100.csv"
     }
-
 }
-
 preco_diesel = 5.78  # R$/litro
 rendimento_diesel = 3.6  # kWh/litro
 
@@ -132,19 +254,29 @@ i_SoC_aux = 3
 
 # Definição dos parametros do problema
 cot_dolar = 5.30                                                    # Valor sugerido pelo Guilherme
-volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-6) * 41000             # Volume máximo hipotetico, em L. pi * r^2 * h <- volume da bateria de referencia, vezes o numero maximo de baterias de referencia
+volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-9) * 41000             # Volume máximo hipotetico, em L. pi * r^2 * h <- volume da bateria de referencia, vezes o numero maximo de baterias de referencia
 
 
 # Variáveis para otimização
 SoC_aux_ref = 50
 BH = 0.5
 Taxa = 0.5
-arquivo1 = "UMAX_18-10-24.xlsx"
-arquivo2 = "CR-3112_28-09-24_AGGREGATED.xlsx"
-arquivo = "AGREGADOR ANALYSIS.xlsx"
+arquivo3 = "UMAX_18-10-24.xlsx"
+arquivo = "CR-3112_28-09-24_AGGREGATED.xlsx"
+arquivo1 = "AGREGADOR ANALYSIS.xlsx"
 diretorio_figuras = "Figuras/" + arquivo.split(".")[0]
 data = "data/" + arquivo
 sheet = "Log"
+
+#Variáveis teste 
+Nm_b = 21
+Np_b = 4
+
+Nm_aux = 1
+Np_aux = 0
+
+fc_mHz = 10
+
 
 
 class Processo():
@@ -172,14 +304,15 @@ class Processo():
             self._SoC_aux_ref = SoC_aux_ref
             self._BH = BH
 
-    def _evaluate(self, Nm_b, Np_b, Nm_aux, Np_aux, Pth, modelo_b, modelo_b_aux):                              # Número de supercapacitores em paralelo
-            Pth = step_pth * Pth                       # Variavel relativa a potencia
+    def _evaluate(self, Nm_b, Np_b, Nm_aux, Np_aux, f_corte, modelo_b, modelo_b_aux):                              # Número de supercapacitores em paralelo
+           
 
             modelo = modelos_bateria[modelo_b]                # modelo selecionado da bateria
             modelo_aux = modelos_bateria[modelo_b_aux]
             # Cálculo do número total de componentes
             total_baterias = Np_b * Nm_b * Ns_b
             total_bat_aux = Np_aux * Nm_aux * Ns_aux
+            f_corte_Hz = f_corte/1000
 
             # Calcula o volume total dos elementos armazenadores
             g1 = (modelo['volume_m3'] * total_baterias) + (modelo_aux['volume_m3'] * total_bat_aux)
@@ -190,13 +323,13 @@ class Processo():
             custo_inicial = (total_baterias * modelo['preco_usd'] * self._cot_dolar) + (total_bat_aux * modelo_aux['preco_usd'] * self._cot_dolar) + (total_elepot * self._preco_razao_elepot * self._cot_dolar)
 
             # Simulação para calcular energia rejeitada
-            cache_key = (Nm_b, Np_b, Nm_aux, Np_aux, Pth, modelo_b, modelo_b_aux)
+            cache_key = (Nm_b, Np_b, Nm_aux, Np_aux, int(f_corte_Hz), modelo_b, modelo_b_aux)
             if cache_key not in self.simulation_cache:
                 sim = Simulation()
                 sim.setParam_Batt(C=modelo['capacidade_Ah'], Rcell=modelo['R_cell'], Ns=Ns_b, Np=Np_b, Nm=Nm_b, Vnom=modelo['tensao_nominal_V'], SoC=modelo['SOC_inicial'], C_rate_carga = modelo['c_rate_carga'], C_rate_descarga = modelo['c_rate_descarga'], LUT_path=modelo['LUT'])
                 sim.set_Param_Batt_Aux(C=modelo_aux['capacidade_Ah'], Rcell=modelo_aux['R_cell'], Ns=Ns_aux, Np=Np_aux, Nm=Nm_aux, Vnom=modelo_aux['tensao_nominal_V'], SoC=modelo_aux['SOC_inicial'], C_rate_carga = modelo_aux['c_rate_carga'], C_rate_descarga = modelo_aux['c_rate_descarga'], LUT_path = modelo_aux['LUT'])
                 sim.configHist_BattAux(self._SoC_aux_ref, self._BH)
-                sim.simulate(self._data, self._sheet, threshold=Pth)
+                sim.simulate(self._data, self._sheet, f_corte_Hz)
                 energia_rejeitada = sum(sim._p_reject) / 3600  # Wh
                 # Energia absorvida é a soma das potências negativas (absorvidas) pelos sistemas
                 p_batt_arr = np.array(sim._p_batt)
@@ -216,7 +349,7 @@ class Processo():
 
             # Energia absorvida por ciclo (Wh)
             energia_absorvida_ciclo = energia_absorvida
-            print(f"Energia absorvida por ciclo (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, Pth: {Pth}, Modelo da Bateria Principal: {modelo['nome']}, Modelo da Bateria Auxiliar: {modelo_aux['nome']}): {energia_absorvida_ciclo} Wh")
+            print(f"Energia absorvida por ciclo (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, f_corte:{f_corte_Hz} Modelo da Bateria Principal: {modelo['nome']}, Modelo da Bateria Auxiliar: {modelo_aux['nome']}): {energia_absorvida_ciclo} Wh")
             # Número de ciclos por dia e por mês
             horas_operacao_dia = 24 * taxa_disponibilidade
             ciclos_por_dia = horas_operacao_dia / self._duracao_ciclo_operacao_hora
@@ -234,7 +367,8 @@ class Processo():
             saude_bat = []                     
             troca_bat = []                     
             saude_aux = []                      
-            troca_aux = []                      
+            troca_aux = []
+            ciclos_bat = []                      
             mes = 0
             numero_ciclos_batt_total = 0
             numero_ciclos_batt_total_aux = 0
@@ -250,12 +384,14 @@ class Processo():
                     troca_bat.append(0)                     # Nao a troca da bateria no mes 0 (saida ja realizada no custo inicial)
                     saude_aux.append(100)                      # Saude do UC em 100% no mes 0
                     troca_aux.append(0)                      # Nao ha troca de UC no mes 0 (saida ja realizada no custo inicial)
+                    ciclos_bat.append(0)
 
                 else:
                     balanco_mes += economia_mensal
 
                     # Verifica substituição da bateria
-                    numero_ciclos_batt_total +=  round(((max(sim._SoC) - min(sim._SoC)) / 100) * self.ciclos_por_mes)   # Calcula o numero de Full Equivalent Cycles (FEC) já realizados.
+                    numero_ciclos_batt_total +=  round(((max(sim._SoC) - min(sim._SoC)) / 100) * self.ciclos_por_mes) # Calcula o numero de Full Equivalent Cycles (FEC) já realizados.
+                    ciclos_bat.append(numero_ciclos_batt_total)   
                     if (numero_ciclos_batt_total / modelo['vida_ciclos']) - 1 > sum(troca_bat):                           # Necessário realizar a troca da bateria
                         saude_bat_mensal = sim._batt.batteryHealth(numero_ciclos_batt_total % modelo['vida_ciclos'], modelo['vida_ciclos'], modelo['LUT_saude'])
                         saude_bat.append(saude_bat_mensal)
@@ -279,6 +415,7 @@ class Processo():
                         saude_aux_mensal = sim._batt_aux.batteryHealth(numero_ciclos_batt_total_aux % modelo_aux['vida_ciclos'], modelo_aux['vida_ciclos'], modelo_aux['LUT_saude'])
                         saude_aux.append(saude_aux_mensal)
                         troca_aux.append(0)
+                    
 
             
                     fluxo_caixa.append(balanco_mes)
@@ -289,7 +426,7 @@ class Processo():
             for i, fc in enumerate(fluxo_caixa):
                 vpl += fc / ((1 + taxa_desconto_mensal) ** i)
 
-            print(f"VPL (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, Pth: {Pth}, Modelo Principal: {modelo['nome']}, Modelo Auxiliar: {modelo_aux['nome']}): {vpl}")
+            print(f"VPL (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, f_corte:{f_corte_Hz}, Modelo Principal: {modelo['nome']}, Modelo Auxiliar: {modelo_aux['nome']}): {vpl}")
             print(f'Volume Total: {g1}')
             print(f'---------------------------------------------------------')
 
@@ -300,7 +437,7 @@ class Processo():
                 self.Np_b = Np_b
                 self.Nm_aux = Nm_aux
                 self.Np_aux = Np_aux
-                self.Pth = Pth
+                self.f_corte = f_corte
                 self.melhor_vpl = vpl
                 self.volume_total = g1
                 self.saude_bat = saude_bat
@@ -312,19 +449,79 @@ class Processo():
                 self.nome_modelo_b = modelo['nome']
                 self.nome_modelo_aux = modelo_aux['nome']
 
-            return energia_absorvida, energia_rejeitada
+            return energia_absorvida, energia_rejeitada, saude_bat, ciclos_bat
 
 
 if __name__ == "__main__":
     pro = Processo()
+    bat = Batt()
     pro.configHist_BattAux(SoC_aux_ref, BH)
     os.makedirs(diretorio_figuras, exist_ok=True)
     pro.setData(data, sheet)
 
-    energia_abs_0, energia_reject_0 = pro._evaluate(1,1,1,1,1500/25,0,1)
-    print(energia_abs_0)
-    print(energia_reject_0)
+    # Armazenamento dos resultados de energia
+    resultados_energia = []
 
-    energia_abs_20, energia_reject_20 = pro._evaluate(1,1,1,1,1500/25,20,1)
-    print(energia_abs_20)
-    print(energia_reject_20)
+    # Índice do modelo auxiliar (Np_aux = 0, portanto não participa da simulação)
+    modelo_b_aux = 0
+
+    # Executa a simulação para cada configuração de bateria
+    for indice, modelo in modelos_bateria.items():
+
+        energia_absorvida, energia_rejeitada, _, _ = pro._evaluate(
+            Nm_b,
+            Np_b,
+            Nm_aux,
+            Np_aux,
+            fc_mHz,
+            indice,
+            modelo_b_aux
+        )
+
+        resultados_energia.append({
+            "Modelo": modelo["nome"],
+            "Energia absorvida (Wh)": energia_absorvida,
+            "Energia rejeitada (Wh)": energia_rejeitada
+        })
+
+        print(f"\nModelo: {modelo['nome']}")
+        print(f"Energia absorvida: {energia_absorvida:.2f} Wh")
+        print(f"Energia rejeitada: {energia_rejeitada:.2f} Wh")
+
+    # Organiza os resultados em DataFrame
+    df_resultados = pd.DataFrame(resultados_energia)
+
+    print("\n=== COMPARAÇÃO DAS ENERGIAS ===")
+    print(df_resultados.to_string(index=False))
+
+    # Preparação dos dados para os gráficos
+    modelos = df_resultados["Modelo"]
+    energia_absorvida = df_resultados["Energia absorvida (Wh)"]
+    energia_rejeitada = df_resultados["Energia rejeitada (Wh)"]
+
+    # Gráficos
+    fig, axes = plt.subplots(2, 1, figsize=(14, 9), sharex=True)
+
+    # Energia absorvida
+    axes[0].bar(modelos, energia_absorvida)
+    axes[0].set_ylabel("Energia absorvida (Wh)")
+    axes[0].set_title("Energia absorvida pelas baterias")
+    axes[0].grid(axis="y", alpha=0.3)
+
+    # Energia rejeitada
+    axes[1].bar(modelos, energia_rejeitada)
+    axes[1].set_ylabel("Energia rejeitada (Wh)")
+    axes[1].set_xlabel("Configuração da bateria")
+    axes[1].set_title("Energia rejeitada pelo sistema")
+    axes[1].grid(axis="y", alpha=0.3)
+
+    plt.xticks(rotation=35, ha="right")
+    plt.tight_layout()
+
+    plt.savefig(
+        diretorio_figuras + "/Comparacao_Energias_LUTs.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.show()

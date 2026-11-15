@@ -8,7 +8,7 @@ import pickle
 from pymoo.config import Config
 Config.warnings['not_compiled'] = False
 from simulation import Simulation
-from main import modelos_bateria, Ns_b, Ns_aux, SoC_aux_ref, BH, step_pth, volume_maximo, horizonte_analise_meses
+from main import modelos_bateria, Ns_b, Ns_aux, SoC_aux_ref, BH, volume_maximo, horizonte_analise_meses
 from main import data, sheet, diretorio_figuras, arquivo
 from main import Resultados, MyProblem
 
@@ -79,9 +79,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
         print(f"Número de baterias em paralelo: {int(round(X[i,1]))}")
         print(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}")
         print(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}")
-        print(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))}")
-        print(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[i,5]))]['nome']}")
-        print(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[i,6]))]['nome']}")
+        print(f"Valor de frequência de corte do fitro: {int(round(X[i,4]))/1000}")
         print(f'Volume ocupado: {(G[i,0] + volume_maximo):,.2f}')        
         print(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}")
         with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
@@ -89,9 +87,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
             text_file.write(f"Número de baterias em paralelo: {int(round(X[i,1]))}\n")
             text_file.write(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}\n")
             text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}\n")
-            text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))} kW\n")
-            text_file.write(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[i,5]))]['nome']}\n")
-            text_file.write(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[i,6]))]['nome']}\n")
+            text_file.write(f"Valor de frequência de corte do fitro: {int(round(X[i,4]))/1000} Hz \n")
             text_file.write(f"Volume Ocupado: {(G[i,0] + volume_maximo):,.2f} L \n")            
             text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}\n")
     except:
@@ -99,9 +95,7 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
         print(f"Número de baterias em paralelo: {int(round(X[1]))}")
         print(f"Número de modulos de supercapacitores: {int(round(X[2]))}")
         print(f"Número de supercapacitores em paralelo: {int(round(X[3]))}")
-        print(f"Valor limiar de potência: {step_pth * int(round(X[4]))}")
-        print(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[5]))]['nome']}")
-        print(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[6]))]['nome']}")
+        print(f"Valor de frequência de corte do fitro: {int(round(X[4]))/1000}")
         print(f'Volume ocupado: {(G[0] + volume_maximo):,.2f}')        
         print(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}")
         with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
@@ -109,11 +103,10 @@ for i in range(min(10, len(X))):  # Mostrar as 10 melhores soluções
             text_file.write(f"Número de baterias em paralelo: {int(round(X[1]))}\n")
             text_file.write(f"Número de modulos de supercapacitores: {int(round(X[2]))}\n")
             text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[3]))}\n")
-            text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[4]))} kW\n")
-            text_file.write(f"Modelo de bateria selecionado: {modelos_bateria[int(round(X[5]))]['nome']}\n")
-            text_file.write(f"Modelo de bateria auxiliar selecionado: {modelos_bateria[int(round(X[6]))]['nome']}\n")
+            text_file.write(f"Valor de frequência de corte do fitro: {int(round(X[4]))/1000} Hz \n")
             text_file.write(f"Volume máximo: {(G[0] + volume_maximo):,.2f} L\n")            
             text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}\n")
+
             
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -125,7 +118,7 @@ try:
     best_Np_b = int(round(X[idx_best, 1]))
     best_Nm_aux = int(round(X[idx_best, 2]))
     best_Np_aux = int(round(X[idx_best, 3]))
-    best_Pth = step_pth * int(round(X[idx_best, 4]))
+    best_f_corte = int(round(X[idx_best, 4]))/1000
     best_modelo_b = int(round(X[idx_best, 5]))
     best_modelo_aux = int(round(X[idx_best, 6]))
 except:
@@ -134,7 +127,7 @@ except:
     best_Np_b = int(round(X[1]))
     best_Nm_aux = int(round(X[2]))
     best_Np_aux = int(round(X[3]))
-    best_Pth = step_pth * int(round(X[4]))
+    best_f_corte = int(round(X[4]))/1000
     best_modelo_b = int(round(X[5]))
     best_modelo_aux = int(round(X[6]))
 
@@ -167,7 +160,7 @@ sim.set_Param_Batt_Aux(
     C_rate_descarga=modelos_bateria[best_modelo_aux]['c_rate_descarga'],
     LUT_path=modelos_bateria[best_modelo_aux]['LUT']
 )
-sim.simulate(data, sheet, best_Pth)
+sim.simulate(data, sheet, best_f_corte)
 
 # -----------------------------------------------------------------------------------------------------------
 # ---------------------- Força simulacao com determinado valor ----------------------------------------------

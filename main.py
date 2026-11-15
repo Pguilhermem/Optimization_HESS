@@ -140,12 +140,16 @@ max_Nm_b = 28                                                       # Número ma
 min_Np_b = 0                                                        # Número mínimo de ramos
 max_Np_b = 8                                                       # Número máximo de ramos
 
+#Frequência de Corte
+max_fc = 50 #mHz
+min_fc = 5 #mHz
+
 i_SoC_Bat = 20
 i_SoC_aux = 3
 
 # Definição dos parametros do problema
 cot_dolar = 5.30                                                    # Valor sugerido pelo Guilherme
-volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-6) * 41000             # Volume máximo hipotetico, em L. pi * r^2 * h <- volume da bateria de referencia, vezes o numero maximo de baterias de referencia
+volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-9) * 41000             # Volume máximo hipotetico, em L. pi * r^2 * h <- volume da bateria de referencia, vezes o numero maximo de baterias de referencia
 
 
 # Variáveis para otimização
@@ -233,11 +237,11 @@ class MyOutput(Output):
 class MyProblem(ElementwiseProblem):
 
     def __init__(self):
-        super().__init__(n_var=7,                                                               # Nm_b, Np_b, Nm_uc, Np_uc e Pth
+        super().__init__(n_var=7,                                                               # Nm_b, Np_b, Nm_uc, Np_uc e f_corte
                          n_obj=1,                                                               # VPL
                          n_ieq_constr=1,                                                        # Restrição de volume para os elementos armazenadores
-                         xl=np.array([min_Nm_b, min_Np_b, min_Nm_aux, min_Np_aux, min_pth, 0, 0]),      # Mínimo de 1 para cada elemento armazenador e 0 para potencia (0 kW)
-                         xu=np.array([max_Nm_b, max_Np_b, max_Nm_aux, max_Np_aux, max_pth, len(modelos_bateria)-1, len(modelos_bateria)-1]),      # Máximo de 10 para elementos armazenados e 80 para potência (2000 kW)
+                         xl=np.array([min_Nm_b, min_Np_b, min_Nm_aux, min_Np_aux,min_fc, 0, 0]),      # Mínimo de 1 para cada elemento armazenador e 0 para potencia (0 kW)
+                         xu=np.array([max_Nm_b, max_Np_b, max_Nm_aux, max_Np_aux,max_fc, len(modelos_bateria)-1, len(modelos_bateria)-1]),      # Máximo de 10 para elementos armazenados e 80 para potência (2000 kW)
                          type_var=np.int64)                                                     # Especificando que as variáveis são inteiros
         self.simulation_cache = {}
         self._preco_diesel = preco_diesel
@@ -287,10 +291,12 @@ class MyProblem(ElementwiseProblem):
         Np_b = int(round(x[1]))                                 # Número de baterias em paralelo
         Nm_aux = int(round(x[2]))                                # Número de modulos de supercapacitor
         Np_aux = int(round(x[3]))                                # Número de supercapacitores em paralelo
-        Pth = step_pth * int(round(x[4]))                       # Variavel relativa a potencia
 
         modelo_b = int(round(x[5]))                       # Índice do modelo de bateria selecionado
         modelo_b_aux = int(round(x[6]))
+
+        f_corte_mHz = int(round(x[4]))
+        f_corte = f_corte_mHz/1000
         modelo = modelos_bateria[modelo_b]                # modelo selecionado da bateria
         modelo_aux = modelos_bateria[modelo_b_aux]
         # Cálculo do número total de componentes
@@ -306,13 +312,13 @@ class MyProblem(ElementwiseProblem):
         custo_inicial = (total_baterias * modelo['preco_usd'] * self._cot_dolar) + (total_bat_aux * modelo_aux['preco_usd'] * self._cot_dolar) + (total_elepot * self._preco_razao_elepot * self._cot_dolar)
 
         # Simulação para calcular energia rejeitada
-        cache_key = (Nm_b, Np_b, Nm_aux, Np_aux, Pth, modelo_b, modelo_b_aux)
+        cache_key = (Nm_b, Np_b, Nm_aux, Np_aux, f_corte, modelo_b, modelo_b_aux)
         if cache_key not in self.simulation_cache:
             sim = Simulation()
             sim.setParam_Batt(C=modelo['capacidade_Ah'], Rcell=modelo['R_cell'], Ns=Ns_b, Np=Np_b, Nm=Nm_b, Vnom=modelo['tensao_nominal_V'], SoC=modelo['SOC_inicial'], C_rate_carga = modelo['c_rate_carga'], C_rate_descarga = modelo['c_rate_descarga'], LUT_path=modelo['LUT'])
             sim.set_Param_Batt_Aux(C=modelo_aux['capacidade_Ah'], Rcell=modelo_aux['R_cell'], Ns=Ns_aux, Np=Np_aux, Nm=Nm_aux, Vnom=modelo_aux['tensao_nominal_V'], SoC=modelo_aux['SOC_inicial'], C_rate_carga = modelo_aux['c_rate_carga'], C_rate_descarga = modelo_aux['c_rate_descarga'], LUT_path = modelo_aux['LUT'])
             sim.configHist_BattAux(self._SoC_aux_ref, self._BH)
-            sim.simulate(self._data, self._sheet, threshold=Pth)
+            sim.simulate(self._data, self._sheet, f_corte)
             energia_rejeitada = sum(sim._p_reject) / 3600  # Wh
             # Energia absorvida é a soma das potências negativas (absorvidas) pelos sistemas
             p_batt_arr = np.array(sim._p_batt)
@@ -332,7 +338,7 @@ class MyProblem(ElementwiseProblem):
 
         # Energia absorvida por ciclo (Wh)
         energia_absorvida_ciclo = energia_absorvida
-        print(f"Energia absorvida por ciclo (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, Pth: {Pth}, Modelo da Bateria Principal: {modelo['nome']}, Modelo da Bateria Auxiliar: {modelo_aux['nome']}): {energia_absorvida_ciclo} Wh")
+        print(f"Energia absorvida por ciclo (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, f_corte:{f_corte} Hz, Modelo da Bateria Principal: {modelo['nome']}, Modelo da Bateria Auxiliar: {modelo_aux['nome']}): {energia_absorvida_ciclo} Wh")
         # Número de ciclos por dia e por mês
         horas_operacao_dia = 24 * taxa_disponibilidade
         ciclos_por_dia = horas_operacao_dia / self._duracao_ciclo_operacao_hora
@@ -405,7 +411,7 @@ class MyProblem(ElementwiseProblem):
         for i, fc in enumerate(fluxo_caixa):
             vpl += fc / ((1 + taxa_desconto_mensal) ** i)
 
-        print(f"VPL (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, Pth: {Pth}, Modelo Principal: {modelo['nome']}, Modelo Auxiliar: {modelo_aux['nome']}): {vpl}")
+        print(f"VPL (Nm_b: {Nm_b}, Np_b: {Np_b}, Nm_aux: {Nm_aux} Np_aux: {Np_aux}, f_corte: {f_corte} Hz, Modelo Principal: {modelo['nome']}, Modelo Auxiliar: {modelo_aux['nome']}): {vpl}")
         print(f'Volume Total: {g1}')
         print(f'---------------------------------------------------------')
 
@@ -419,7 +425,6 @@ class MyProblem(ElementwiseProblem):
             self.Np_b = Np_b
             self.Nm_aux = Nm_aux
             self.Np_aux = Np_aux
-            self.Pth = Pth
             self.melhor_vpl = vpl
             self.volume_total = g1
             self.saude_bat = saude_bat
@@ -430,6 +435,7 @@ class MyProblem(ElementwiseProblem):
             self.modelo_b = modelo_b
             self.nome_modelo_b = modelo['nome']
             self.nome_modelo_aux = modelo_aux['nome']
+            self.f_corte = f_corte
 
 
 class Resultados:
@@ -670,7 +676,7 @@ if __name__ == "__main__":
             print(f"Número de baterias em paralelo: {int(round(X[i,1]))}")
             print(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}")
             print(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}")
-            print(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))}")
+            print(f"Valor de frequência de corte do fitro: {int(round(X[i,4]))/1000}")
             print(f'Volume ocupado: {(G[i,0] + volume_maximo):,.2f}')        
             print(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}")
             with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
@@ -678,7 +684,7 @@ if __name__ == "__main__":
                 text_file.write(f"Número de baterias em paralelo: {int(round(X[i,1]))}\n")
                 text_file.write(f"Número de modulos de supercapacitores: {int(round(X[i,2]))}\n")
                 text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[i,3]))}\n")
-                text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[i,4]))} kW\n")
+                text_file.write(f"Valor de frequência de corte do fitro: {int(round(X[i,4]))/1000} Hz \n")
                 text_file.write(f"Volume Ocupado: {(G[i,0] + volume_maximo):,.2f} L \n")            
                 text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[i,0]):,.2f}\n")
         except:
@@ -686,7 +692,7 @@ if __name__ == "__main__":
             print(f"Número de baterias em paralelo: {int(round(X[1]))}")
             print(f"Número de modulos de supercapacitores: {int(round(X[2]))}")
             print(f"Número de supercapacitores em paralelo: {int(round(X[3]))}")
-            print(f"Valor limiar de potência: {step_pth * int(round(X[4]))}")
+            print(f"Valor de frequência de corte do fitro: {int(round(X[4]))/1000}")
             print(f'Volume ocupado: {(G[0] + volume_maximo):,.2f}')        
             print(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}")
             with open(diretorio_figuras + "/" + f"{arquivo.split(".")[0]}_outputValues.txt", "w") as text_file:
@@ -694,7 +700,7 @@ if __name__ == "__main__":
                 text_file.write(f"Número de baterias em paralelo: {int(round(X[1]))}\n")
                 text_file.write(f"Número de modulos de supercapacitores: {int(round(X[2]))}\n")
                 text_file.write(f"Número de supercapacitores em paralelo: {int(round(X[3]))}\n")
-                text_file.write(f"Valor limiar de potência: {step_pth * int(round(X[4]))} kW\n")
+                text_file.write(f"Valor de frequência de corte do fitro: {int(round(X[4]))/1000} Hz \n")
                 text_file.write(f"Volume máximo: {(G[0] + volume_maximo):,.2f} L\n")            
                 text_file.write(f"VPL (Valor Presente Líquido): R$ {(-F[0]):,.2f}\n")
 
