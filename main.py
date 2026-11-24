@@ -70,8 +70,97 @@ modelos_bateria = {
         "R_cell": 0.5e-3, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_batt.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    3: {
+        "nome": "LTO_Yinlong_23Ah",                 #Genérico para teste
+        "quimica": "LTO",
+        "capacidade_Ah": 45,
+        "tensao_nominal_V": 2.3,
+        "tensao_maxima_V": 2.8,
+        "c_rate_carga": 10,
+        "c_rate_descarga": 10,
+        "preco_usd": 75.89, #Preço não oficial
+        "volume_m3": 2.19e-3,    #L
+        "peso_kg": 1.25,       #kg
+        "vida_ciclos": 25000,  
+        "SOC_inicial": 20,
+        "R_cell": 0.29e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    4: {
+        "nome": "Plannano_LTO_40",                 #Genérico para teste
+        "quimica": "LTO",
+        "capacidade_Ah": 40,
+        "tensao_nominal_V": 2.4,
+        "tensao_maxima_V": 2.9,
+        "c_rate_carga": 6, #Valor no site, não está no datasheet.
+        "c_rate_descarga": 8,
+        "preco_usd": 37.0, #Preço não oficial
+        "volume_m3": 2.22e-3,    #L
+        "peso_kg": 1.05,       #kg
+        "vida_ciclos": 25000,  
+        "SOC_inicial": 20,
+        "R_cell": 0.3e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    5: {
+        "nome": "LFP_Neopwr_102Ah",
+        "quimica": "LFP",
+        "capacidade_Ah": 102,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.65,
+        "c_rate_carga": 1,
+        "c_rate_descarga": 1,
+        "preco_usd": 68.83,
+        "volume_m3": 0.928e-3,    #L, Volume da célula?
+        "peso_kg": 1.99,       #kg
+        "vida_ciclos": 3000, #80% DOD
+        "SOC_inicial": 20,
+        "R_cell": 0.266e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    6: {
+        "nome": "Na_HINA_200Ah",                 #Genérico para teste
+        "quimica": "Na",
+        "capacidade_Ah": 200,
+        "tensao_nominal_V": 3.0,
+        "tensao_maxima_V": 4.0,
+        "c_rate_carga": 1,
+        "c_rate_descarga": 1,
+        "preco_usd": 21.0,
+        "volume_m3": 2.56e-3,    #L
+        "peso_kg": 5.0,       #kg
+        "vida_ciclos": 2000,  # 70 % da capacidade, C-rate de 0.5C
+        "SOC_inicial": 20,
+        "R_cell": 0.25, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     }
 }
+
+"""
+6: {
+        "nome": "Na_SIB_100Ah",                 #Genérico para teste
+        "quimica": "Na",
+        "capacidade_Ah": 100,
+        "tensao_nominal_V": 3.0,
+        "tensao_maxima_V": 4.0,
+        "c_rate_carga": 1,
+        "c_rate_descarga": 1,
+        "preco_usd": 21.0,
+        "volume_m3": 1.41e-3,    #L
+        "peso_kg": 2.7,       #kg
+        "vida_ciclos": 3000,  
+        "SOC_inicial": 20,
+        "R_cell": , # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+"""
+
 
 DEBUG = 0
 

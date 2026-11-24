@@ -20,7 +20,7 @@ def Nova_LUT(Saude_i, Saude_final, vida):
 
     return data
 
-vida = 3000
+vida = 1500
 Saude_i = 100
 Saude_final = 80
 
@@ -28,7 +28,7 @@ nova_lut = Nova_LUT(Saude_i, Saude_final, vida)
 
 print(nova_lut)
 
-nova_lut.to_csv("data/LUT_saude_sint_LFP60_3_TESTE.csv", sep=";", index=False)
+nova_lut.to_csv("data/LUT_saude_sint_HINA_1.5_TESTE.csv", sep=";", index=False)
 LUT_original = pd.read_csv("data/LUT_saude_batt.csv", sep=";")
 
 # Nova LUT

@@ -6,9 +6,8 @@ import os
 import numpy as np
 
 modelos_bateria = {
-    # LFP 40 Ah
     0: {
-        "nome": "LFP_40Ah_3.2V",
+        "nome": "LFP_40Ah",
         "quimica": "LFP",
         "capacidade_Ah": 40,
         "tensao_nominal_V": 3.2,
@@ -16,189 +15,219 @@ modelos_bateria = {
         "c_rate_carga": 6,
         "c_rate_descarga": 6,
         "preco_usd": 36.62,
-        "volume_m3": 0.596e-3,
-        "peso_kg": 1.085,
+        "volume_m3": 0.596e-3,    #L, Volume da célula?
+        "peso_kg": 1.085,       #kg
         "vida_ciclos": 4000,
         "SOC_inicial": 20,
-        "R_cell": 0.7e-3,
-        "LUT": "data\\LUT_constante_3.2.csv",
+        "R_cell": 0.7e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     1: {
-        "nome": "LFP_40Ah_2.0V",
+        "nome": "LFP_60Ah",                 #Genérico para teste
         "quimica": "LFP",
-        "capacidade_Ah": 40,
+        "capacidade_Ah": 60,
         "tensao_nominal_V": 3.2,
         "tensao_maxima_V": 3.65,
-        "c_rate_carga": 6,
-        "c_rate_descarga": 6,
-        "preco_usd": 36.62,
-        "volume_m3": 0.596e-3,
-        "peso_kg": 1.085,
-        "vida_ciclos": 4000,
+        "c_rate_carga": 4,
+        "c_rate_descarga":4,
+        "preco_usd": 28.5,
+        "volume_m3": 0.754e-3,    #L
+        "peso_kg": 1.5,       #kg
+        "vida_ciclos": 2000,  
         "SOC_inicial": 20,
-        "R_cell": 0.7e-3,
-        "LUT": "data\\LUT_constante_2.0.csv",
+        "R_cell": 1e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     2: {
-        "nome": "LFP_40Ah_2.5V",
-        "quimica": "LFP",
-        "capacidade_Ah": 40,
-        "tensao_nominal_V": 3.2,
-        "tensao_maxima_V": 3.65,
-        "c_rate_carga": 6,
-        "c_rate_descarga": 6,
-        "preco_usd": 36.62,
-        "volume_m3": 0.596e-3,
-        "peso_kg": 1.085,
-        "vida_ciclos": 4000,
+        "nome": "Na_50Ah",                 #Genérico para teste
+        "quimica": "Na",
+        "capacidade_Ah": 50,
+        "tensao_nominal_V": 2.85,
+        "tensao_maxima_V": 3.5,
+        "c_rate_carga": 0.5,
+        "c_rate_descarga": 0.5,
+        "preco_usd": 27.5,
+        "volume_m3": 0.955e-3,    #L
+        "peso_kg": 1.65,       #kg
+        "vida_ciclos": 8000,  
         "SOC_inicial": 20,
-        "R_cell": 0.7e-3,
-        "LUT": "data\\LUT_constante_2.5.csv",
+        "R_cell": 0.5e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     3: {
-        "nome": "LFP_40Ah_3.65V",
-        "quimica": "LFP",
-        "capacidade_Ah": 40,
-        "tensao_nominal_V": 3.2,
-        "tensao_maxima_V": 3.65,
-        "c_rate_carga": 6,
-        "c_rate_descarga": 6,
-        "preco_usd": 36.62,
-        "volume_m3": 0.596e-3,
-        "peso_kg": 1.085,
-        "vida_ciclos": 4000,
+        "nome": "LTO_Yinlong_23Ah",                 #Genérico para teste
+        "quimica": "LTO",
+        "capacidade_Ah": 45,
+        "tensao_nominal_V": 2.3,
+        "tensao_maxima_V": 2.8,
+        "c_rate_carga": 10,
+        "c_rate_descarga": 10,
+        "preco_usd": 75.89, #Preço não oficial
+        "volume_m3": 2.19e-3,    #L
+        "peso_kg": 1.25,       #kg
+        "vida_ciclos": 25000,  
         "SOC_inicial": 20,
-        "R_cell": 0.7e-3,
-        "LUT": "data\\LUT_constante_3.65.csv",
+        "R_cell": 0.29e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
-
-    # LFP 60 Ah
     4: {
-        "nome": "LFP_60Ah_3.2V",
-        "quimica": "LFP",
-        "capacidade_Ah": 60,
-        "tensao_nominal_V": 3.2,
-        "tensao_maxima_V": 3.65,
-        "c_rate_carga": 4,
-        "c_rate_descarga": 4,
-        "preco_usd": 28.5,
-        "volume_m3": 0.754e-3,
-        "peso_kg": 1.5,
-        "vida_ciclos": 2000,
+        "nome": "Plannano_LTO_40",                 #Genérico para teste
+        "quimica": "LTO",
+        "capacidade_Ah": 40,
+        "tensao_nominal_V": 2.4,
+        "tensao_maxima_V": 2.9,
+        "c_rate_carga": 6, #Valor no site, não está no datasheet.
+        "c_rate_descarga": 8,
+        "preco_usd": 37.0, #Preço não oficial
+        "volume_m3": 2.22e-3,    #L
+        "peso_kg": 1.05,       #kg
+        "vida_ciclos": 25000,  
         "SOC_inicial": 20,
-        "R_cell": 1e-3,
-        "LUT": "data\\LUT_constante_3.2.csv",
-        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
+        "R_cell": 0.3e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     5: {
-        "nome": "LFP_60Ah_2.0V",
+        "nome": "LFP_Neopwr_102Ah",
         "quimica": "LFP",
-        "capacidade_Ah": 60,
+        "capacidade_Ah": 102,
         "tensao_nominal_V": 3.2,
         "tensao_maxima_V": 3.65,
-        "c_rate_carga": 4,
-        "c_rate_descarga": 4,
-        "preco_usd": 28.5,
-        "volume_m3": 0.754e-3,
-        "peso_kg": 1.5,
-        "vida_ciclos": 2000,
+        "c_rate_carga": 1,
+        "c_rate_descarga": 1,
+        "preco_usd": 68.83,
+        "volume_m3": 0.928e-3,    #L, Volume da célula?
+        "peso_kg": 1.99,       #kg
+        "vida_ciclos": 3000, #80% DOD
         "SOC_inicial": 20,
-        "R_cell": 1e-3,
-        "LUT": "data\\LUT_constante_2.0.csv",
-        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
-    },
-    6: {
-        "nome": "LFP_60Ah_2.5V",
-        "quimica": "LFP",
-        "capacidade_Ah": 60,
-        "tensao_nominal_V": 3.2,
-        "tensao_maxima_V": 3.65,
-        "c_rate_carga": 4,
-        "c_rate_descarga": 4,
-        "preco_usd": 28.5,
-        "volume_m3": 0.754e-3,
-        "peso_kg": 1.5,
-        "vida_ciclos": 2000,
-        "SOC_inicial": 20,
-        "R_cell": 1e-3,
-        "LUT": "data\\LUT_constante_2.5.csv",
-        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
-    },
-    7: {
-        "nome": "LFP_60Ah_3.65V",
-        "quimica": "LFP",
-        "capacidade_Ah": 60,
-        "tensao_nominal_V": 3.2,
-        "tensao_maxima_V": 3.65,
-        "c_rate_carga": 4,
-        "c_rate_descarga": 4,
-        "preco_usd": 28.5,
-        "volume_m3": 0.754e-3,
-        "peso_kg": 1.5,
-        "vida_ciclos": 2000,
-        "SOC_inicial": 20,
-        "R_cell": 1e-3,
-        "LUT": "data\\LUT_constante_3.65.csv",
-        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
-    },
-
-    # Na 50 Ah
-    8: {
-        "nome": "Na_50Ah_3.5V",
-        "quimica": "Na",
-        "capacidade_Ah": 50,
-        "tensao_nominal_V": 2.85,
-        "tensao_maxima_V": 3.5,
-        "c_rate_carga": 0.5,
-        "c_rate_descarga": 0.5,
-        "preco_usd": 27.5,
-        "volume_m3": 0.955e-3,
-        "peso_kg": 1.65,
-        "vida_ciclos": 6000,
-        "SOC_inicial": 20,
-        "R_cell": 0.5e-3,
-        "LUT": "data\\LUT_constante_3.5.csv",
-        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD100.csv"
-    },
-    9: {
-        "nome": "Na_50Ah_2.85V",
-        "quimica": "Na",
-        "capacidade_Ah": 50,
-        "tensao_nominal_V": 2.85,
-        "tensao_maxima_V": 3.5,
-        "c_rate_carga": 0.5,
-        "c_rate_descarga": 0.5,
-        "preco_usd": 27.5,
-        "volume_m3": 0.955e-3,
-        "peso_kg": 1.65,
-        "vida_ciclos": 6000,
-        "SOC_inicial": 20,
-        "R_cell": 0.5e-3,
-        "LUT": "data\\LUT_constante_2.85.csv",
-        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD100.csv"
-    },
-    10: {
-        "nome": "Na_50Ah_1.5V",
-        "quimica": "Na",
-        "capacidade_Ah": 50,
-        "tensao_nominal_V": 2.85,
-        "tensao_maxima_V": 3.5,
-        "c_rate_carga": 0.5,
-        "c_rate_descarga": 0.5,
-        "preco_usd": 27.5,
-        "volume_m3": 0.955e-3,
-        "peso_kg": 1.65,
-        "vida_ciclos": 6000,
-        "SOC_inicial": 20,
-        "R_cell": 0.5e-3,
-        "LUT": "data\\LUT_constante_1.5.csv",
-        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD100.csv"
+        "R_cell": 0.266e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     }
 }
+
+
+modelos_bateria_LUT = {
+    # LFP40 - Diferentes LUTs de tensão
+    0: {
+        **modelos_bateria[0],
+        "nome": "LFP40_3.2V",
+        "LUT": "data\\LUT_constante_3.2.csv"
+    },
+    1: {
+        **modelos_bateria[0],
+        "nome": "LFP40_2.0V",
+        "LUT": "data\\LUT_constante_2.0.csv"
+    },
+    2: {
+        **modelos_bateria[0],
+        "nome": "LFP40_2.5V",
+        "LUT": "data\\LUT_constante_2.5.csv"
+    },
+    3: {
+        **modelos_bateria[0],
+        "nome": "LFP40_3.65V",
+        "LUT": "data\\LUT_constante_3.65.csv"
+    },
+
+    # LFP60 - Diferentes LUTs de tensão
+    4: {
+        **modelos_bateria[1],
+        "nome": "LFP60_3.2V",
+        "LUT": "data\\LUT_constante_3.2.csv"
+    },
+    5: {
+        **modelos_bateria[1],
+        "nome": "LFP60_2.0V",
+        "LUT": "data\\LUT_constante_2.0.csv"
+    },
+    6: {
+        **modelos_bateria[1],
+        "nome": "LFP60_2.5V",
+        "LUT": "data\\LUT_constante_2.5.csv"
+    },
+    7: {
+        **modelos_bateria[1],
+        "nome": "LFP60_3.65V",
+        "LUT": "data\\LUT_constante_3.65.csv"
+    },
+
+    # Na50 - Diferentes LUTs de tensão
+    8: {
+        **modelos_bateria[2],
+        "nome": "Na50_3.5V",
+        "LUT": "data\\LUT_constante_3.5.csv"
+    },
+    9: {
+        **modelos_bateria[2],
+        "nome": "Na50_2.85V",
+        "LUT": "data\\LUT_constante_2.85.csv"
+    },
+    10: {
+        **modelos_bateria[2],
+        "nome": "Na50_1.5V",
+        "LUT": "data\\LUT_constante_1.5.csv"
+    },
+
+    # Yinlong LTO
+    11: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_2.3V",
+        "LUT": "data\\LUT_constante_2.3.csv"
+    },
+    12: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_2.8V",
+        "LUT": "data\\LUT_constante_2.8.csv"
+    },
+    13: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_1.5V",
+        "LUT": "data\\LUT_constante_1.5.csv"
+    },
+
+    # Plannano LTO
+
+    14: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_2.4V",
+        "LUT": "data\\LUT_constante_2.4.csv"
+    },
+    15: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_2.9V",
+        "LUT": "data\\LUT_constante_2.9.csv"
+    },
+    16: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_1.5V",
+        "LUT": "data\\LUT_constante_1.5.csv"
+    },
+
+    #Neopwr LFP
+    17: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_LFP_3.2V",
+        "LUT": "data\\LUT_constante_3.2.csv"
+    },
+
+    18: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_LFP_3.65V",
+        "LUT": "data\\LUT_constante_3.65.csv"
+    },
+
+    19: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_LFP_2.5V",
+        "LUT": "data\\LUT_constante_2.5.csv"
+    }
+}
+
 preco_diesel = 5.78  # R$/litro
 rendimento_diesel = 3.6  # kWh/litro
 
@@ -261,8 +290,8 @@ volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-9) * 41000             # Volume má
 SoC_aux_ref = 50
 BH = 0.5
 Taxa = 0.5
-arquivo3 = "UMAX_18-10-24.xlsx"
-arquivo = "CR-3112_28-09-24_AGGREGATED.xlsx"
+arquivo = "UMAX_18-10-24.xlsx"
+arquivo2 = "CR-3112_28-09-24_AGGREGATED.xlsx"
 arquivo1 = "AGREGADOR ANALYSIS.xlsx"
 diretorio_figuras = "Figuras/" + arquivo.split(".")[0]
 data = "data/" + arquivo
@@ -275,7 +304,7 @@ Np_b = 4
 Nm_aux = 1
 Np_aux = 0
 
-fc_mHz = 10
+fc_mHz = 10000
 
 
 
@@ -307,7 +336,7 @@ class Processo():
     def _evaluate(self, Nm_b, Np_b, Nm_aux, Np_aux, f_corte, modelo_b, modelo_b_aux):                              # Número de supercapacitores em paralelo
            
 
-            modelo = modelos_bateria[modelo_b]                # modelo selecionado da bateria
+            modelo = modelos_bateria_LUT[modelo_b]                # modelo selecionado da bateria
             modelo_aux = modelos_bateria[modelo_b_aux]
             # Cálculo do número total de componentes
             total_baterias = Np_b * Nm_b * Ns_b
@@ -466,7 +495,7 @@ if __name__ == "__main__":
     modelo_b_aux = 0
 
     # Executa a simulação para cada configuração de bateria
-    for indice, modelo in modelos_bateria.items():
+    for indice, modelo in modelos_bateria_LUT.items():
 
         energia_absorvida, energia_rejeitada, _, _ = pro._evaluate(
             Nm_b,

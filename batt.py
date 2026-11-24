@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
+
 class Batt():
     fig_width_cm = 24/2.4
     fig_height_cm = 18/2.4

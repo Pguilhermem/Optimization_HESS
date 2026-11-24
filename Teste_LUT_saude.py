@@ -56,8 +56,77 @@ modelos_bateria = {
         "R_cell": 0.5e-3, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_batt.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    3: {
+        "nome": "LTO_Yinlong_23Ah",                 #Genérico para teste
+        "quimica": "LTO",
+        "capacidade_Ah": 45,
+        "tensao_nominal_V": 2.3,
+        "tensao_maxima_V": 2.8,
+        "c_rate_carga": 10,
+        "c_rate_descarga": 10,
+        "preco_usd": 75.89, #Preço não oficial
+        "volume_m3": 2.19e-3,    #L
+        "peso_kg": 1.25,       #kg
+        "vida_ciclos": 25000,  
+        "SOC_inicial": 20,
+        "R_cell": 0.29e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    4: {
+        "nome": "Plannano_LTO_40",                 #Genérico para teste
+        "quimica": "LTO",
+        "capacidade_Ah": 40,
+        "tensao_nominal_V": 2.4,
+        "tensao_maxima_V": 2.9,
+        "c_rate_carga": 6, #Valor no site, não está no datasheet.
+        "c_rate_descarga": 8,
+        "preco_usd": 37.0, #Preço não oficial
+        "volume_m3": 2.22e-3,    #L
+        "peso_kg": 1.05,       #kg
+        "vida_ciclos": 25000,  
+        "SOC_inicial": 20,
+        "R_cell": 0.3e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    5: {
+        "nome": "LFP_Neopwr_102Ah",
+        "quimica": "LFP",
+        "capacidade_Ah": 102,
+        "tensao_nominal_V": 3.2,
+        "tensao_maxima_V": 3.4,
+        "c_rate_carga": 1,
+        "c_rate_descarga": 1,
+        "preco_usd": 68.83,
+        "volume_m3": 0.928e-3,    #L, Volume da célula?
+        "peso_kg": 1.99,       #kg
+        "vida_ciclos": 3000, #80% DOD
+        "SOC_inicial": 20,
+        "R_cell": 0.266e-3, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
+    },
+    6: {
+        "nome": "Na_HINA_200Ah",                 #Genérico para teste
+        "quimica": "Na",
+        "capacidade_Ah": 200,
+        "tensao_nominal_V": 3.0,
+        "tensao_maxima_V": 4.0,
+        "c_rate_carga": 1,
+        "c_rate_descarga": 1,
+        "preco_usd": 21.0,
+        "volume_m3": 2.56e-3,    #L
+        "peso_kg": 5.0,       #kg
+        "vida_ciclos": 2000,  # 70 % da capacidade, C-rate de 0.5C
+        "SOC_inicial": 20,
+        "R_cell": 0.25, # Ohms, resistência interna da célula
+        "LUT": "data\\LUT_batt.csv",
+        "LUT_saude": "data\\LUT_saude_batt.csv"
     }
 }
+
 
 modelos_bateria_saude = {
     # LFP60 - LUT de tensão nominal de 3.2 V
@@ -110,6 +179,108 @@ modelos_bateria_saude = {
         "nome": "Na50_10000_ciclos",
         "LUT": "data\\LUT_constante_2.85.csv",
         "LUT_saude": "data\\LUT_saude_sint_Na50_10.csv"
+    },
+        # Yinlong LTO 45Ah - LUT de tensão nominal de 2.3 V
+    8: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_10",
+        "LUT": "data\\LUT_constante_2.3.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_10_TESTE.csv"
+    },
+    9: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_20",
+        "LUT": "data\\LUT_constante_2.3.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_20_TESTE.csv"
+    },
+    10: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_25",
+        "LUT": "data\\LUT_constante_2.3.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_25_TESTE.csv"
+    },
+    11: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_30",
+        "LUT": "data\\LUT_constante_2.3.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_30_TESTE.csv"
+    },
+
+    # Plannano LTO 40Ah - LUT de tensão nominal de 2.4 V
+    12: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_10",
+        "LUT": "data\\LUT_constante_2.4.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_10_TESTE.csv"
+    },
+    13: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_20",
+        "LUT": "data\\LUT_constante_2.4.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_20_TESTE.csv"
+    },
+    14: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_25",
+        "LUT": "data\\LUT_constante_2.4.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_25_TESTE.csv"
+    },
+    15: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_30",
+        "LUT": "data\\LUT_constante_2.4.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_30_TESTE.csv"
+    },
+
+    # Neopwr LFP 102Ah - LUT de tensão nominal de 3.2 V
+    16: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_102_1",
+        "LUT": "data\\LUT_constante_3.2.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Neopwr_102_1_TESTE.csv"
+    },
+    17: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_102_3",
+        "LUT": "data\\LUT_constante_3.2.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Neopwr_102_3_TESTE.csv"
+    },
+    18: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_102_5",
+        "LUT": "data\\LUT_constante_3.2.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Neopwr_102_5_TESTE.csv"
+    },
+    19: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_102_8",
+        "LUT": "data\\LUT_constante_3.2.csv",
+        "LUT_saude": "data\\LUT_saude_sint_Neopwr_102_8_TESTE.csv"
+    },
+        # HINA Na 200Ah - LUT de tensão nominal de 3.0 V
+    20: {
+        **modelos_bateria[6],
+        "nome": "HINA_Na_1.5",
+        "LUT": "data\\LUT_constante_3.0.csv",
+        "LUT_saude": "data/LUT_saude_sint_HINA_1.5_TESTE.csv"
+    },
+    21: {
+        **modelos_bateria[6],
+        "nome": "HINA_Na_2",
+        "LUT": "data\\LUT_constante_3.0.csv",
+        "LUT_saude": "data/LUT_saude_sint_HINA_2_TESTE.csv"
+    },
+    22: {
+        **modelos_bateria[6],
+        "nome": "HINA_Na_3.5",
+        "LUT": "data\\LUT_constante_3.0.csv",
+        "LUT_saude": "data/LUT_saude_sint_HINA_3.5_TESTE.csv"
+    },
+    23: {
+        **modelos_bateria[6],
+        "nome": "HINA_Na_4",
+        "LUT": "data\\LUT_constante_3.0.csv",
+        "LUT_saude": "data/LUT_saude_sint_HINA_4_TESTE.csv"
     }
 }
 preco_diesel = 5.78  # R$/litro
@@ -372,8 +543,8 @@ if __name__ == "__main__":
     os.makedirs(diretorio_figuras, exist_ok=True)
     pro.setData(data, sheet)
 
-        # Comparação das LUTs de saúde através do evaluate
-    resultados_saude = []
+    # Comparação das LUTs de saúde através do evaluate
+    resultados_saude = {}
 
     modelo_b_aux = 0
 
@@ -389,49 +560,55 @@ if __name__ == "__main__":
             modelo_b_aux
         )
 
-        resultados_saude.append({
+        resultados_saude[indice] = {
             "nome": modelo["nome"],
             "quimica": modelo["quimica"],
             "saude": saude_bat,
             "ciclos": ciclos_bat
-        })
+        }
 
-    # Plotagem
-    fig, axes = plt.subplots(1, 2, figsize=(15, 6))
+    # Agrupamento dos modelos para plotagem
+    grupos_modelos = {
+        "LFP60": [0, 1, 2, 3],
+        "Na50": [4, 5, 6, 7],
+        "Yinlong_LTO": [8, 9, 10, 11],
+        "Plannano_LTO": [12, 13, 14, 15],
+        "Neopwr_LFP": [16, 17, 18, 19],
+        "HINA_Na": [20, 21, 22, 23]
+    }
 
-    for resultado in resultados_saude:
+    # Plotagem: uma janela para cada grupo de baterias
+    for nome_grupo, indices in grupos_modelos.items():
 
-        if resultado["quimica"] == "LFP":
-            ax = axes[0]
-        else:
-            ax = axes[1]
+        fig, ax = plt.subplots(figsize=(10, 6))
 
-        ax.plot(
-            resultado["ciclos"],
-            resultado["saude"],
-            label=resultado["nome"],
-            linewidth=2
+        for indice in indices:
+
+            resultado = resultados_saude[indice]
+
+            ax.plot(
+                resultado["ciclos"],
+                resultado["saude"],
+                label=resultado["nome"],
+                linewidth=2
+            )
+
+        ax.set_title(f"{nome_grupo} - Comparação da saúde")
+        ax.set_xlabel("Ciclos equivalentes acumulados")
+        ax.set_ylabel("Saúde da bateria (%)")
+        ax.grid(True)
+        ax.legend()
+
+        fig.tight_layout()
+
+        # Salva cada grupo em um arquivo separado
+        nome_arquivo = f"Comparacao_saude_{nome_grupo}.png"
+
+        fig.savefig(
+            os.path.join(diretorio_figuras, nome_arquivo),
+            dpi=300,
+            bbox_inches="tight"
         )
 
-    axes[0].set_title("LFP60 - Comparação da saúde")
-    axes[0].set_xlabel("Ciclos equivalentes acumulados")
-    axes[0].set_ylabel("Saúde da bateria (%)")
-    axes[0].grid(True)
-    axes[0].legend()
-
-    axes[1].set_title("Na50 - Comparação da saúde")
-    axes[1].set_xlabel("Ciclos equivalentes acumulados")
-    axes[1].set_ylabel("Saúde da bateria (%)")
-    axes[1].grid(True)
-    axes[1].legend()
-
-    plt.tight_layout()
-
-    plt.savefig(
-        os.path.join(diretorio_figuras, "Comparacao_saude_baterias.png"),
-        dpi=300,
-        bbox_inches="tight"
-    )
-
+    # Exibe todas as janelas
     plt.show()
-    
