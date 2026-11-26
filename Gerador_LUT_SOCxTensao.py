@@ -39,13 +39,11 @@ def gerar_LUT_sintetica(V_max, V_nom, V_min,
 def main() -> None:
     from main import modelos_bateria
 
-    plt.rcParams["text.usetex"] = False
+    plt.rcdefaults()
     os.makedirs("data", exist_ok=True)
     os.makedirs("Figuras", exist_ok=True)
 
-    fig_width_cm = 16 / 2.54
-    fig_height_cm = 10 / 2.54
-    fig, ax = plt.subplots(figsize=(fig_width_cm, fig_height_cm / 1.5))
+    fig, ax = plt.subplots(figsize=(20, 7))
 
     for modelo in modelos_bateria.values():
         tensao_minima = modelo["tensao_minima_V"]
@@ -71,8 +69,12 @@ def main() -> None:
     ax.set_xlabel(r"Estado de Carga [%]")
     ax.set_ylabel("Tensão da célula [V]")
     ax.set_title("Curvas características das baterias")
-    ax.legend()
-    fig.tight_layout()
+    ax.legend(
+        title="Bateria",
+        loc="upper left",
+        bbox_to_anchor=(1.02, 1),
+    )
+    fig.tight_layout(rect=(0, 0, 0.78, 1))
     fig.savefig(
         os.path.join("Figuras", "curva_soc_baterias.pdf"),
         dpi=300,
