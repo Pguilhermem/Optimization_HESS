@@ -79,7 +79,7 @@ modelos_bateria = {
         "tensao_maxima_V": 2.8,
         "c_rate_carga": 10,
         "c_rate_descarga": 10,
-        "preco_usd": 75.89, #Preço não oficial
+        "preco_usd": 60.00, 
         "volume_m3": 2.19e-3,    #L
         "peso_kg": 1.25,       #kg
         "vida_ciclos": 25000,  

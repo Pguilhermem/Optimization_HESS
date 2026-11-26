@@ -201,10 +201,11 @@ class Batt():
             )
 
             # 4. Calcula potência e corrente efetivas
-            p_reject = -((new_energy - clip_energy) * 3600 / dt) / 1000
+            p_reject = -((new_energy - clip_energy) * 3600 / dt) / 1000   #kW
 
             i_bat = -((clip_energy - self._SoC_Energy) * 3600 / dt) / self._v_ocv
 
+            # Potência efetiva no passo (W): usa variação de energia para balanço exato (evita usar V_final)
             p_actual = -(clip_energy - self._SoC_Energy) * 3600 / dt
 
             # 5. Atualiza o estado da bateria
