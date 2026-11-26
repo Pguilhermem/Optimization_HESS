@@ -17,7 +17,7 @@ from pymoo.operators.mutation.pm import PM
 from pymoo.termination import get_termination
 import pickle
 
-from simulation import Simulation
+from simulation_sem_filtro import Simulation
 
 modelos_bateria = {
     0: {
@@ -26,6 +26,7 @@ modelos_bateria = {
         "capacidade_Ah": 40,
         "tensao_nominal_V": 3.2,
         "tensao_maxima_V": 3.65,
+        "tensao_minima_V": 2.0,
         "c_rate_carga": 6,
         "c_rate_descarga": 6,
         "preco_usd": 36.62,
@@ -43,6 +44,7 @@ modelos_bateria = {
         "capacidade_Ah": 60,
         "tensao_nominal_V": 3.2,
         "tensao_maxima_V": 3.65,
+        "tensao_minima_V": 2.0,
         "c_rate_carga": 4,
         "c_rate_descarga":4,
         "preco_usd": 28.5,
@@ -60,6 +62,7 @@ modelos_bateria = {
         "capacidade_Ah": 50,
         "tensao_nominal_V": 2.85,
         "tensao_maxima_V": 3.5,
+        "tensao_minima_V": 1.5,
         "c_rate_carga": 0.5,
         "c_rate_descarga": 0.5,
         "preco_usd": 27.5,
@@ -77,6 +80,7 @@ modelos_bateria = {
         "capacidade_Ah": 45,
         "tensao_nominal_V": 2.3,
         "tensao_maxima_V": 2.8,
+        "tensao_minima_V": 1.5,
         "c_rate_carga": 10,
         "c_rate_descarga": 10,
         "preco_usd": 60.00, 
@@ -94,6 +98,7 @@ modelos_bateria = {
         "capacidade_Ah": 40,
         "tensao_nominal_V": 2.4,
         "tensao_maxima_V": 2.9,
+        "tensao_minima_V": 1.5,
         "c_rate_carga": 6, #Valor no site, não está no datasheet.
         "c_rate_descarga": 8,
         "preco_usd": 37.0, #Preço não oficial
@@ -111,6 +116,7 @@ modelos_bateria = {
         "capacidade_Ah": 102,
         "tensao_nominal_V": 3.2,
         "tensao_maxima_V": 3.65,
+        "tensao_minima_V": 2.5,
         "c_rate_carga": 1,
         "c_rate_descarga": 1,
         "preco_usd": 68.83,
@@ -127,7 +133,8 @@ modelos_bateria = {
         "quimica": "Na",
         "capacidade_Ah": 200,
         "tensao_nominal_V": 3.0,
-        "tensao_maxima_V": 4.0,
+        "tensao_maxima_V": 3.95,
+        "tensao_minima_V": 2.0,
         "c_rate_carga": 1,
         "c_rate_descarga": 1,
         "preco_usd": 21.0,
@@ -245,9 +252,9 @@ volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-9) * 41000             # Volume má
 SoC_aux_ref = 50
 BH = 0.5
 Taxa = 0.5
-arquivo1 = "UMAX_18-10-24.xlsx"
-arquivo2 = "CR-3112_28-09-24_AGGREGATED.xlsx"
-arquivo = "AGREGADOR ANALYSIS.xlsx"
+arquivo2 = "UMAX_18-10-24.xlsx"
+arquivo = "CR-3112_28-09-24_AGGREGATED.xlsx"
+arquivo3 = "AGREGADOR ANALYSIS.xlsx"
 diretorio_figuras = "Figuras/" + arquivo.split(".")[0]
 data = "data/" + arquivo
 sheet = "Log"

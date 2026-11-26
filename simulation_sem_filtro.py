@@ -196,15 +196,17 @@ class Simulation():
         power_bat, power_bat_aux = self.supervisory_control(powers, tempo, fc)
         # Simulação
         for i, power in enumerate(powers):
-            
+            requested_power = power_bat[i] + power_bat_aux[i]
+
             # Atualiza bateria
             i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat[i])
-            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual = self._batt.updateEnergy(i_bat, 1)
+            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual = self._batt.updateEnergy(i_bat, self._dt)
             p_bat_reject = p_bat_reject_1 + p_bat_reject_2
             
             # Atualiza bateria auxiliar
-            i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_bat_aux[i])
-            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual = self._batt_aux.updateEnergy(i_aux, 1)
+            power_aux_requested = requested_power - v_banco_bat * i_bat
+            i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_aux_requested)
+            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual = self._batt_aux.updateEnergy(i_aux, self._dt)
             p_aux_reject = p_aux_reject_1 + p_aux_reject_2
 
             # Fluxo entre os elementos armazenadores de potência
@@ -218,7 +220,9 @@ class Simulation():
                 p_bat_reject = 0
             """
 
-            p_reject = p_bat_reject + p_aux_reject
+            p_reject = (
+                requested_power - v_banco_bat * i_bat - v_banco_aux * i_aux
+            ) / 1000
 
             if self._hysteresis_flag == 1 and self._batt_aux._Np != 0:
                 if self._aux_hyst_mode == "idle":
@@ -261,13 +265,12 @@ class Simulation():
         tempo = np.asarray(tempo, dtype=float)
         if fc <= 0:
             raise ValueError("A frequência de corte deve ser positiva.")
+        if len(power) != len(tempo):
+            raise ValueError("Power e tempo devem possuir o mesmo tamanho.")
+
         if self._batt_aux._Np == 0:
             self._aux_hyst_mode_vector.extend(["idle"] * len(power))
             return power, np.zeros_like(power)
-        if len(power) != len(tempo):
-            raise ValueError("Power e tempo devem possuir o mesmo tamanho.")
-        
-        
 
         """""
         # Constante de tempo para receber a frequencia de corte
@@ -290,24 +293,7 @@ class Simulation():
 
         power_bat_aux = power - power_bat
         """
-        I_carga_max = self._batt_params["C"] * self._batt_params["Np"] * self._batt_params["C_carga"]  # A
-        I_descarga_max = self._batt_params["C"] * self._batt_params["Np"] * self._batt_params["C_descarga"]  # A
-
-        P_carga_max = self._batt.getVoltage() * I_carga_max  # W
-        P_descarga_max = self._batt.getVoltage() * I_descarga_max  # W
-
-        power_bat = np.clip(power, -P_descarga_max, P_carga_max)
-
-        I_carga_max_aux = self._batt_params_aux["C"] * self._batt_params_aux["Np"] * self._batt_params_aux["C_carga"]  # A
-        I_descarga_max_aux = self._batt_params_aux["C"] * self._batt_params_aux["Np"] * self._batt_params_aux["C_descarga"]  # A
-
-        P_carga_max_aux = self._batt_aux.getVoltage() * I_carga_max_aux  # W
-        P_descarga_max_aux = self._batt_aux.getVoltage() * I_descarga_max_aux  # W
-
-        P_residual = power - power_bat
-        power_bat_aux = np.clip(P_residual, -P_descarga_max_aux, P_carga_max_aux)
-
-        return power_bat, power_bat_aux
+        return power, np.zeros_like(power)
         """
         threshold = threshold * 1000  # Conversão para W
 

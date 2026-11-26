@@ -1,9 +1,7 @@
-Número de modulos de baterias: 16
-Número de baterias em paralelo: 7
-Número de modulos de supercapacitores: 24
-Número de supercapacitores em paralelo: 5
-Valor limiar de potência: 1325 kW
-Modelo de bateria selecionado: LFP_40Ah
-Modelo de bateria auxiliar selecionado: Na_50Ah
-Volume máximo: 2.90 L
-VPL (Valor Presente Líquido): R$ 9,737,357.81
+Número de modulos de baterias: 22
+Número de baterias em paralelo: 1
+Número de modulos de supercapacitores: 20
+Número de supercapacitores em paralelo: 3
+Valor de frequência de corte do fitro: 0.005 Hz 
+Volume máximo: 0.84 L
+VPL (Valor Presente Líquido): R$ 8,358,509.14

@@ -4,4 +4,4 @@ Número de modulos de supercapacitores: 20
 Número de supercapacitores em paralelo: 3
 Valor de frequência de corte do fitro: 0.005 Hz 
 Volume máximo: 0.84 L
-VPL (Valor Presente Líquido): R$ 5,390,241.00
+VPL (Valor Presente Líquido): R$ 4,833,149.23

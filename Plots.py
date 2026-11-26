@@ -111,6 +111,10 @@ except:
     best_modelo_b = int(round(X[5]))
     best_modelo_aux = int(round(X[6]))
 
+print("\nBaterias da solução ótima:")
+print(f"  Principal: {modelos_bateria[best_modelo_b]['nome']}")
+print(f"  Auxiliar: {modelos_bateria[best_modelo_aux]['nome']}")
+print(f"  Perfil de potência: {arquivo}")
 
 # Rodar a simulação para a melhor solução
 sim = Simulation()
