@@ -576,7 +576,9 @@ if __name__ == "__main__":
         resultados_energia.append({
             "Modelo": modelo["nome"],
             "Energia absorvida (Wh)": energia_absorvida,
-            "Energia rejeitada (Wh)": energia_rejeitada
+            "Energia rejeitada (Wh)": energia_rejeitada,
+            "Energia de carga não absorvida (Wh)": energia_rejeitada_carga,
+            "Energia não atendida na descarga (Wh)": energia_descarga_nao_atendida
         })
 
         print(f"\nModelo: {modelo['nome']}")
@@ -617,6 +619,43 @@ if __name__ == "__main__":
 
     plt.savefig(
         diretorio_figuras + "/Comparacao_Energias_LUTs.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    energia_carga_nao_absorvida = df_resultados[
+        "Energia de carga não absorvida (Wh)"
+    ]
+    energia_descarga_nao_atendida = df_resultados[
+        "Energia não atendida na descarga (Wh)"
+    ]
+    x_configuracoes = np.arange(len(modelos))
+    largura_barra = 0.4
+    fig_rejeicao, ax_rejeicao = plt.subplots(figsize=(16, 8))
+    ax_rejeicao.bar(
+        x_configuracoes - largura_barra / 2,
+        energia_carga_nao_absorvida,
+        largura_barra,
+        label="Energia de carga não absorvida"
+    )
+    ax_rejeicao.bar(
+        x_configuracoes + largura_barra / 2,
+        energia_descarga_nao_atendida,
+        largura_barra,
+        label="Energia não atendida na descarga"
+    )
+    ax_rejeicao.set_ylabel("Energia (Wh)")
+    ax_rejeicao.set_xlabel("Configuração da bateria")
+    ax_rejeicao.set_title(
+        "Energia de carga não absorvida e demanda não atendida na descarga"
+    )
+    ax_rejeicao.set_xticks(x_configuracoes)
+    ax_rejeicao.set_xticklabels(modelos, rotation=35, ha="right")
+    ax_rejeicao.grid(axis="y", alpha=0.3)
+    ax_rejeicao.legend()
+    fig_rejeicao.tight_layout()
+    fig_rejeicao.savefig(
+        diretorio_figuras + "/Comparacao_Energia_Carga_Nao_Absorvida_vs_Descarga_Nao_Atendida.png",
         dpi=300,
         bbox_inches="tight"
     )
