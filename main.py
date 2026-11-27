@@ -415,7 +415,9 @@ class MyProblem(ElementwiseProblem):
             sim.set_Param_Batt_Aux(C=modelo_aux['capacidade_Ah'], Rcell=modelo_aux['R_cell'], Ns=Ns_aux, Np=Np_aux, Nm=Nm_aux, Vnom=modelo_aux['tensao_nominal_V'], SoC=modelo_aux['SOC_inicial'], C_rate_carga = modelo_aux['c_rate_carga'], C_rate_descarga = modelo_aux['c_rate_descarga'], LUT_path = modelo_aux['LUT'])
             sim.configHist_BattAux(self._SoC_aux_ref, self._BH)
             sim.simulate(self._data, self._sheet, f_corte)
-            energia_rejeitada = sum(sim._p_reject) / 3600  # Wh
+            energia_rejeitada = (
+                sum(sim._p_reject_charge) + sum(sim._p_reject_discharge)
+            ) * 1000 * sim._dt / 3600  # Wh
             # Energia absorvida é a soma das potências negativas (absorvidas) pelos sistemas
             p_batt_arr = np.array(sim._p_batt)
             p_aux_arr = np.array(sim._p_aux)

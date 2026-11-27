@@ -1,4 +1,4 @@
-from simulation import Simulation
+from simulation_sem_filtro import Simulation
 import matplotlib.pyplot as plt
 from batt import Batt
 import pandas as pd
@@ -133,6 +133,11 @@ modelos_bateria_LUT = {
         "nome": "LFP40_3.65V",
         "LUT": "data\\LUT_constante_3.65.csv"
     },
+    20: {
+        **modelos_bateria[0],
+        "nome": "LFP40_Sintetica",
+        "LUT": "data\\LUT_LFP_40Ah.csv"
+    },
 
     # LFP60 - Diferentes LUTs de tensão
     4: {
@@ -155,6 +160,11 @@ modelos_bateria_LUT = {
         "nome": "LFP60_3.65V",
         "LUT": "data\\LUT_constante_3.65.csv"
     },
+    21: {
+        **modelos_bateria[1],
+        "nome": "LFP60_Sintetica",
+        "LUT": "data\\LUT_LFP_60Ah.csv"
+    },
 
     # Na50 - Diferentes LUTs de tensão
     8: {
@@ -172,6 +182,11 @@ modelos_bateria_LUT = {
         "nome": "Na50_1.5V",
         "LUT": "data\\LUT_constante_1.5.csv"
     },
+    22: {
+        **modelos_bateria[2],
+        "nome": "Na50_Sintetica",
+        "LUT": "data\\LUT_Na_50Ah.csv"
+    },
 
     # Yinlong LTO
     11: {
@@ -188,6 +203,11 @@ modelos_bateria_LUT = {
         **modelos_bateria[3],
         "nome": "Yinlong_LTO_1.5V",
         "LUT": "data\\LUT_constante_1.5.csv"
+    },
+    23: {
+        **modelos_bateria[3],
+        "nome": "Yinlong_LTO_Sintetica",
+        "LUT": "data\\LUT_LTO_Yinlong_23Ah.csv"
     },
 
     # Plannano LTO
@@ -207,6 +227,11 @@ modelos_bateria_LUT = {
         "nome": "Plannano_LTO_1.5V",
         "LUT": "data\\LUT_constante_1.5.csv"
     },
+    24: {
+        **modelos_bateria[4],
+        "nome": "Plannano_LTO_Sintetica",
+        "LUT": "data\\LUT_Plannano_LTO_40.csv"
+    },
 
     #Neopwr LFP
     17: {
@@ -225,6 +250,11 @@ modelos_bateria_LUT = {
         **modelos_bateria[5],
         "nome": "Neopwr_LFP_2.5V",
         "LUT": "data\\LUT_constante_2.5.csv"
+    },
+    25: {
+        **modelos_bateria[5],
+        "nome": "Neopwr_LFP_Sintetica",
+        "LUT": "data\\LUT_LFP_Neopwr_102Ah.csv"
     }
 }
 
@@ -359,7 +389,15 @@ class Processo():
                 sim.set_Param_Batt_Aux(C=modelo_aux['capacidade_Ah'], Rcell=modelo_aux['R_cell'], Ns=Ns_aux, Np=Np_aux, Nm=Nm_aux, Vnom=modelo_aux['tensao_nominal_V'], SoC=modelo_aux['SOC_inicial'], C_rate_carga = modelo_aux['c_rate_carga'], C_rate_descarga = modelo_aux['c_rate_descarga'], LUT_path = modelo_aux['LUT'])
                 sim.configHist_BattAux(self._SoC_aux_ref, self._BH)
                 sim.simulate(self._data, self._sheet, f_corte_Hz)
-                energia_rejeitada = sum(sim._p_reject) / 3600  # Wh
+                energia_rejeitada_carga = (
+                    sum(sim._p_reject_charge) * 1000 * sim._dt / 3600
+                )
+                energia_descarga_nao_atendida = (
+                    sum(sim._p_reject_discharge) * 1000 * sim._dt / 3600
+                )
+                energia_rejeitada = (
+                    energia_rejeitada_carga + energia_descarga_nao_atendida
+                )
                 # Energia absorvida é a soma das potências negativas (absorvidas) pelos sistemas
                 p_batt_arr = np.array(sim._p_batt)
                 p_aux_arr = np.array(sim._p_aux)
@@ -369,12 +407,26 @@ class Processo():
                     np.abs(np.sum(p_aux_arr[p_aux_arr < 0])) - 
                     np.abs(np.sum(uf_diff))
                 ) / 3600  # Wh
-                self.simulation_cache[cache_key] = (energia_rejeitada, energia_absorvida, sim._SoC, sim._SoC_aux)
+                self.simulation_cache[cache_key] = (
+                    energia_rejeitada,
+                    energia_rejeitada_carga,
+                    energia_descarga_nao_atendida,
+                    energia_absorvida,
+                    sim._SoC,
+                    sim._SoC_aux
+                )
             else:
                 sim = Simulation()
                 sim.setParam_Batt(C=modelo['capacidade_Ah'], Rcell=modelo['R_cell'], Ns=Ns_b, Np=Np_b, Nm=Nm_b, Vnom=modelo['tensao_nominal_V'], SoC=modelo['SOC_inicial'], C_rate_carga = modelo['c_rate_carga'], C_rate_descarga = modelo['c_rate_descarga'], LUT_path=modelo['LUT'])
                 sim.set_Param_Batt_Aux(C=modelo_aux['capacidade_Ah'], Rcell=modelo_aux['R_cell'], Ns=Ns_aux, Np=Np_aux, Nm=Nm_aux, Vnom=modelo_aux['tensao_nominal_V'], SoC=modelo_aux['SOC_inicial'], C_rate_carga = modelo_aux['c_rate_carga'], C_rate_descarga = modelo_aux['c_rate_descarga'], LUT_path= modelo_aux['LUT'])
-                energia_rejeitada, energia_absorvida, sim._SoC, sim._SoC_aux = self.simulation_cache[cache_key]
+                (
+                    energia_rejeitada,
+                    energia_rejeitada_carga,
+                    energia_descarga_nao_atendida,
+                    energia_absorvida,
+                    sim._SoC,
+                    sim._SoC_aux
+                ) = self.simulation_cache[cache_key]
 
             # Energia absorvida por ciclo (Wh)
             energia_absorvida_ciclo = energia_absorvida
@@ -478,7 +530,14 @@ class Processo():
                 self.nome_modelo_b = modelo['nome']
                 self.nome_modelo_aux = modelo_aux['nome']
 
-            return energia_absorvida, energia_rejeitada, saude_bat, ciclos_bat
+            return (
+                energia_absorvida,
+                energia_rejeitada,
+                energia_rejeitada_carga,
+                energia_descarga_nao_atendida,
+                saude_bat,
+                ciclos_bat
+            )
 
 
 if __name__ == "__main__":
@@ -497,7 +556,14 @@ if __name__ == "__main__":
     # Executa a simulação para cada configuração de bateria
     for indice, modelo in modelos_bateria_LUT.items():
 
-        energia_absorvida, energia_rejeitada, _, _ = pro._evaluate(
+        (
+            energia_absorvida,
+            energia_rejeitada,
+            energia_rejeitada_carga,
+            energia_descarga_nao_atendida,
+            _,
+            _
+        ) = pro._evaluate(
             Nm_b,
             Np_b,
             Nm_aux,
@@ -515,7 +581,9 @@ if __name__ == "__main__":
 
         print(f"\nModelo: {modelo['nome']}")
         print(f"Energia absorvida: {energia_absorvida:.2f} Wh")
-        print(f"Energia rejeitada: {energia_rejeitada:.2f} Wh")
+        print(f"Energia rejeitada total: {energia_rejeitada:.2f} Wh")
+        print(f"Energia rejeitada na carga: {energia_rejeitada_carga:.2f} Wh")
+        print(f"Descarga não atendida: {energia_descarga_nao_atendida:.2f} Wh")
 
     # Organiza os resultados em DataFrame
     df_resultados = pd.DataFrame(resultados_energia)
@@ -537,7 +605,7 @@ if __name__ == "__main__":
     axes[0].set_title("Energia absorvida pelas baterias")
     axes[0].grid(axis="y", alpha=0.3)
 
-    # Energia rejeitada
+    # Energia rejeitada total
     axes[1].bar(modelos, energia_rejeitada)
     axes[1].set_ylabel("Energia rejeitada (Wh)")
     axes[1].set_xlabel("Configuração da bateria")
@@ -549,6 +617,84 @@ if __name__ == "__main__":
 
     plt.savefig(
         diretorio_figuras + "/Comparacao_Energias_LUTs.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    comparacoes_lut = [
+        ("LFP40", "LFP40_3.2V", "LFP40_Sintetica"),
+        ("LFP60", "LFP60_3.2V", "LFP60_Sintetica"),
+        ("Na50", "Na50_2.85V", "Na50_Sintetica"),
+        ("Yinlong LTO", "Yinlong_LTO_2.3V", "Yinlong_LTO_Sintetica"),
+        ("Plannano LTO", "Plannano_LTO_2.4V", "Plannano_LTO_Sintetica"),
+        ("Neopwr LFP", "Neopwr_LFP_3.2V", "Neopwr_LFP_Sintetica"),
+    ]
+    resultados_por_modelo = df_resultados.set_index("Modelo")
+    baterias = [comparacao[0] for comparacao in comparacoes_lut]
+    energia_absorvida_nominal = [
+        resultados_por_modelo.loc[nome_nominal, "Energia absorvida (Wh)"]
+        for _, nome_nominal, _ in comparacoes_lut
+    ]
+    energia_absorvida_sintetica = [
+        resultados_por_modelo.loc[nome_sintetica, "Energia absorvida (Wh)"]
+        for _, _, nome_sintetica in comparacoes_lut
+    ]
+    energia_rejeitada_nominal = [
+        resultados_por_modelo.loc[nome_nominal, "Energia rejeitada (Wh)"]
+        for _, nome_nominal, _ in comparacoes_lut
+    ]
+    energia_rejeitada_sintetica = [
+        resultados_por_modelo.loc[nome_sintetica, "Energia rejeitada (Wh)"]
+        for _, _, nome_sintetica in comparacoes_lut
+    ]
+
+    x = np.arange(len(baterias))
+    largura_barra = 0.4
+    fig_comparacao, axes_comparacao = plt.subplots(
+        2, 1, figsize=(14, 9), sharex=True
+    )
+
+    axes_comparacao[0].bar(
+        x - largura_barra / 2,
+        energia_absorvida_nominal,
+        largura_barra,
+        label="LUT constante nominal"
+    )
+    axes_comparacao[0].bar(
+        x + largura_barra / 2,
+        energia_absorvida_sintetica,
+        largura_barra,
+        label="LUT sintética"
+    )
+    axes_comparacao[0].set_ylabel("Energia absorvida (Wh)")
+    axes_comparacao[0].set_title("Energia absorvida")
+    axes_comparacao[0].grid(axis="y", alpha=0.3)
+    axes_comparacao[0].legend()
+
+    axes_comparacao[1].bar(
+        x - largura_barra / 2,
+        energia_rejeitada_nominal,
+        largura_barra,
+        label="LUT constante nominal"
+    )
+    axes_comparacao[1].bar(
+        x + largura_barra / 2,
+        energia_rejeitada_sintetica,
+        largura_barra,
+        label="LUT sintética"
+    )
+    axes_comparacao[1].set_ylabel("Energia rejeitada (Wh)")
+    axes_comparacao[1].set_xlabel("Bateria")
+    axes_comparacao[1].set_title("Energia rejeitada total")
+    axes_comparacao[1].set_xticks(x)
+    axes_comparacao[1].set_xticklabels(baterias)
+    axes_comparacao[1].grid(axis="y", alpha=0.3)
+    axes_comparacao[1].legend()
+
+    fig_comparacao.suptitle("LUT constante nominal vs. LUT sintética")
+    fig_comparacao.tight_layout()
+    fig_comparacao.savefig(
+        diretorio_figuras + "/Comparacao_Energias_LUT_Nominal_vs_Sintetica.png",
         dpi=300,
         bbox_inches="tight"
     )

@@ -164,7 +164,7 @@ class Batt():
         return self._total_energy
     
     
-    def updateEnergy(self, current: float, dt: float) -> (float | float | float | float | float):
+    def updateEnergy(self, current: float, dt: float) -> tuple[float, float, float, float, float, float]:
         """
         Atualiza a energia total da bateria usando contador de Coulomb
         :param float current: Corrente da bateria (A, + carga, - descarga)
@@ -173,7 +173,8 @@ class Batt():
         :return float v_banco: Tensão total do pack de bateria
         :return float p_reject: Potência rejeitada (kW)
         :return float i_bat: Corrente limitada por SoC e maximo/minimo de corrente (A)
-        :return float p_actual: Potência efetivamente trocada no passo (W), para balanço exato com o barramento
+        :return float p_actual: Potência associada à variação de energia armazenada no passo (W)
+        :return float p_terminal: Potência elétrica nos terminais no passo (W)
         """
         # Calcula variação de energia
         if self._Np == 0:
@@ -182,6 +183,7 @@ class Batt():
             p_reject = 0
             i_bat = 0
             p_actual = 0.0
+            p_terminal = 0.0
         else:
             # 1. Atualiza OCV com o SoC inicial do passo
             self._v_cel = self.LUT(self._SoC, self._LUT_path)
@@ -205,8 +207,11 @@ class Batt():
 
             i_bat = -((clip_energy - self._SoC_Energy) * 3600 / dt) / self._v_ocv
 
-            # Potência efetiva no passo (W): usa variação de energia para balanço exato (evita usar V_final)
+            # Potência associada à energia armazenada no passo (W)
             p_actual = -(clip_energy - self._SoC_Energy) * 3600 / dt
+            # Usa a tensão de circuito aberto anterior à atualização do SoC neste passo.
+            v_terminal = self._v_ocv - self._r_banco * i_bat
+            p_terminal = v_terminal * i_bat
 
             # 5. Atualiza o estado da bateria
             self._SoC_Energy = clip_energy
@@ -219,7 +224,7 @@ class Batt():
             # 7. Calcula tensão terminal
             self._v_banco = self._v_ocv - self._r_banco * i_bat
                     
-        return self._SoC, self._v_banco, p_reject, i_bat, p_actual
+        return self._SoC, self._v_banco, p_reject, i_bat, p_actual, p_terminal
     
     # def verificaPotencia(self, Ed : float, dt : float) -> (float):
     #     """

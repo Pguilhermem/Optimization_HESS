@@ -17,6 +17,7 @@ class Simulation():
         # Dados da bateria
         self._SoC = []
         self._p_batt = []
+        self._p_batt_terminal = []
         self._v_banco_bat = []
         self._i_bat = []
         self._p_bat_reject = []
@@ -24,11 +25,14 @@ class Simulation():
         # Dados da bateria auxiliar
         self._v_banco_aux = []
         self._p_aux = []
+        self._p_aux_terminal = []
         self._i_aux = []
         self._SoC_aux = []
         self._p_aux_reject = []
         
         self._p_reject = []
+        self._p_reject_charge = []
+        self._p_reject_discharge = []
 
         self._batt_aux = Batt()
         self._batt = Batt()
@@ -200,13 +204,13 @@ class Simulation():
 
             # Atualiza bateria
             i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat[i])
-            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual = self._batt.updateEnergy(i_bat, self._dt)
+            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual, p_batt_terminal = self._batt.updateEnergy(i_bat, self._dt)
             p_bat_reject = p_bat_reject_1 + p_bat_reject_2
             
             # Atualiza bateria auxiliar
-            power_aux_requested = requested_power - v_banco_bat * i_bat
+            power_aux_requested = requested_power - p_batt_terminal
             i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_aux_requested)
-            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual = self._batt_aux.updateEnergy(i_aux, self._dt)
+            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual, p_aux_terminal = self._batt_aux.updateEnergy(i_aux, self._dt)
             p_aux_reject = p_aux_reject_1 + p_aux_reject_2
 
             # Fluxo entre os elementos armazenadores de potência
@@ -221,8 +225,17 @@ class Simulation():
             """
 
             p_reject = (
-                requested_power - v_banco_bat * i_bat - v_banco_aux * i_aux
+                requested_power - p_batt_terminal - p_aux_terminal
             ) / 1000
+            if requested_power < 0:
+                p_reject_charge = max(-p_reject, 0.0)
+                p_reject_discharge = 0.0
+            elif requested_power > 0:
+                p_reject_charge = 0.0
+                p_reject_discharge = max(p_reject, 0.0)
+            else:
+                p_reject_charge = 0.0
+                p_reject_discharge = 0.0
 
             if self._hysteresis_flag == 1 and self._batt_aux._Np != 0:
                 if self._aux_hyst_mode == "idle":
@@ -235,17 +248,21 @@ class Simulation():
             # Armazena resultados (p_batt_actual e p_uc_actual em W para balanço exato com o barramento)
             self._SoC.append(SoC)
             self._p_batt.append(p_batt_actual)  # Potência efetivamente trocada no passo (W)
+            self._p_batt_terminal.append(p_batt_terminal)
             self._v_banco_bat.append(v_banco_bat)
             self._i_bat.append(i_bat)
             self._p_bat_reject.append(p_bat_reject)
 
             self._SoC_aux.append(SoC_aux)
             self._p_aux.append(p_aux_actual)  # Potência efetivamente trocada no passo (W)
+            self._p_aux_terminal.append(p_aux_terminal)
             self._i_aux.append(i_aux)
             self._v_banco_aux.append(v_banco_aux)
             self._p_aux_reject.append(p_aux_reject)
 
             self._p_reject.append(p_reject)
+            self._p_reject_charge.append(p_reject_charge)
+            self._p_reject_discharge.append(p_reject_discharge)
 
         # Plota resultados
         # print(self._SoC_UC)                                     # APAGAR DEPOIS
@@ -391,6 +408,7 @@ class Simulation():
             'SoC_bat': self._SoC,
             'v_banco_bat': self._v_banco_bat,
             'i_bat': self._i_bat,
+            'p_batt_terminal': self._p_batt_terminal,
             'p_bat_reject': self._p_bat_reject,
             'C_aux': self._batt_params_aux['C'],
             'Ns_aux': self._batt_params_aux['Ns'],
@@ -404,8 +422,11 @@ class Simulation():
             'C_descarga_aux': self._batt_params_aux['C_descarga'],
             'v_banco_aux': self._v_banco_aux,
             'i_aux': self._i_aux,
+            'p_aux_terminal': self._p_aux_terminal,
             'p_aux_reject': self._p_aux_reject,
-            'p_reject': self._p_reject
+            'p_reject': self._p_reject,
+            'p_reject_charge': self._p_reject_charge,
+            'p_reject_discharge': self._p_reject_discharge
         }
         
         df = pd.DataFrame(data)

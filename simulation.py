@@ -17,6 +17,7 @@ class Simulation():
         # Dados da bateria
         self._SoC = []
         self._p_batt = []
+        self._p_batt_terminal = []
         self._v_banco_bat = []
         self._i_bat = []
         self._p_bat_reject = []
@@ -24,6 +25,7 @@ class Simulation():
         # Dados da bateria auxiliar
         self._v_banco_aux = []
         self._p_aux = []
+        self._p_aux_terminal = []
         self._i_aux = []
         self._SoC_aux = []
         self._p_aux_reject = []
@@ -198,12 +200,12 @@ class Simulation():
             
             # Atualiza bateria
             i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat[i])
-            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual = self._batt.updateEnergy(i_bat, 1)
+            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual, p_batt_terminal = self._batt.updateEnergy(i_bat, 1)
             p_bat_reject = p_bat_reject_1 + p_bat_reject_2
             
             # Atualiza bateria auxiliar
             i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_bat_aux[i])
-            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual = self._batt_aux.updateEnergy(i_aux, 1)
+            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual, p_aux_terminal = self._batt_aux.updateEnergy(i_aux, 1)
             p_aux_reject = p_aux_reject_1 + p_aux_reject_2
 
             # Fluxo entre os elementos armazenadores de potência
@@ -230,12 +232,14 @@ class Simulation():
             # Armazena resultados (p_batt_actual e p_uc_actual em W para balanço exato com o barramento)
             self._SoC.append(SoC)
             self._p_batt.append(p_batt_actual)  # Potência efetivamente trocada no passo (W)
+            self._p_batt_terminal.append(p_batt_terminal)
             self._v_banco_bat.append(v_banco_bat)
             self._i_bat.append(i_bat)
             self._p_bat_reject.append(p_bat_reject)
 
             self._SoC_aux.append(SoC_aux)
             self._p_aux.append(p_aux_actual)  # Potência efetivamente trocada no passo (W)
+            self._p_aux_terminal.append(p_aux_terminal)
             self._i_aux.append(i_aux)
             self._v_banco_aux.append(v_banco_aux)
             self._p_aux_reject.append(p_aux_reject)
@@ -381,6 +385,7 @@ class Simulation():
             'SoC_bat': self._SoC,
             'v_banco_bat': self._v_banco_bat,
             'i_bat': self._i_bat,
+            'p_batt_terminal': self._p_batt_terminal,
             'p_bat_reject': self._p_bat_reject,
             'C_aux': self._batt_params_aux['C'],
             'Ns_aux': self._batt_params_aux['Ns'],
@@ -394,6 +399,7 @@ class Simulation():
             'C_descarga_aux': self._batt_params_aux['C_descarga'],
             'v_banco_aux': self._v_banco_aux,
             'i_aux': self._i_aux,
+            'p_aux_terminal': self._p_aux_terminal,
             'p_aux_reject': self._p_aux_reject,
             'p_reject': self._p_reject
         }

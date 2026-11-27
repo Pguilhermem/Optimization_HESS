@@ -156,7 +156,7 @@ for i, modelo in modelos_bateria.items():
         # Simulação
         for t in range(0, tempo_simulacao, dt):
 
-            SoC, v_banco, p_reject, i_bat, p_actual = batt.updateEnergy(
+            SoC, v_banco, p_reject, i_bat, p_actual, p_terminal = batt.updateEnergy(
                 current=corrente_carga,
                 dt=dt
             )
@@ -180,6 +180,7 @@ for i, modelo in modelos_bateria.items():
                     f"V_OCV: {batt._v_ocv:.8f} V | "
                     f"V_banco: {v_banco:.8f} V | "
                     f"P_actual: {p_actual:.8f} W | "
+                    f"P_terminal: {p_terminal:.8f} W | "
                     f"P_reject: {p_reject:.8f} W"
                 )
 
