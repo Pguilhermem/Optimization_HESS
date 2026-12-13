@@ -53,7 +53,7 @@ modelos_bateria = {
         "vida_ciclos": 2000,  
         "SOC_inicial": 20,
         "R_cell": 1e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "LUT": "data\\LUT_60Ah.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     2: {
@@ -71,7 +71,7 @@ modelos_bateria = {
         "vida_ciclos": 8000,  
         "SOC_inicial": 20,
         "R_cell": 0.5e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "LUT": "data\\LUT_Na_50Ah.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     3: {
@@ -89,7 +89,7 @@ modelos_bateria = {
         "vida_ciclos": 25000,  
         "SOC_inicial": 20,
         "R_cell": 0.29e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "LUT": "data\\LUT_LTO_Yinlong_23Ah.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     4: {
@@ -107,7 +107,7 @@ modelos_bateria = {
         "vida_ciclos": 25000,  
         "SOC_inicial": 20,
         "R_cell": 0.3e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "LUT": "data\\LUT_Plannano_LTO_40.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     5: {
@@ -125,7 +125,7 @@ modelos_bateria = {
         "vida_ciclos": 3000, #80% DOD
         "SOC_inicial": 20,
         "R_cell": 0.266e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "LUT": "data\\LUT_LFP_Neopwr_102Ah.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     },
     6: {
@@ -143,7 +143,7 @@ modelos_bateria = {
         "vida_ciclos": 2000,  # 70 % da capacidade, C-rate de 0.5C
         "SOC_inicial": 20,
         "R_cell": 0.25, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
+        "LUT": "data\\LUT_Na_HINA_200Ah.csv",
         "LUT_saude": "data\\LUT_saude_batt.csv"
     }
 }
