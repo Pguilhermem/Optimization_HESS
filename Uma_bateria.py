@@ -1,4 +1,4 @@
-from simulation_sem_filtro import Simulation
+from simulation import Simulation
 import matplotlib.pyplot as plt
 from batt import Batt
 import pandas as pd
@@ -226,7 +226,8 @@ class Processo():
             # Cálculo do número total de componentes
             total_baterias = Np_b * Nm_b * Ns_b
             total_bat_aux = Np_aux * Nm_aux * Ns_aux
-            f_corte_Hz = f_corte/1000
+            f_corte_mHz = f_corte
+            f_corte_Hz = f_corte_mHz/1000
 
             # Calcula o volume total dos elementos armazenadores
             g1 = (modelo['volume_m3'] * total_baterias) + (modelo_aux['volume_m3'] * total_bat_aux)
@@ -237,7 +238,7 @@ class Processo():
             custo_inicial = (total_baterias * modelo['preco_usd'] * self._cot_dolar) + (total_bat_aux * modelo_aux['preco_usd'] * self._cot_dolar) + (total_elepot * self._preco_razao_elepot * self._cot_dolar)
 
             # Simulação para calcular energia rejeitada
-            cache_key = (Nm_b, Np_b, Nm_aux, Np_aux, int(f_corte_Hz), modelo_b, modelo_b_aux)
+            cache_key = (Nm_b, Np_b, Nm_aux, Np_aux, f_corte_mHz, modelo_b, modelo_b_aux)
             if cache_key not in self.simulation_cache:
                 sim = Simulation()
                 sim.setParam_Batt(C=modelo['capacidade_Ah'], Rcell=modelo['R_cell'], Ns=Ns_b, Np=Np_b, Nm=Nm_b, Vnom=modelo['tensao_nominal_V'], SoC=modelo['SOC_inicial'], C_rate_carga = modelo['c_rate_carga'], C_rate_descarga = modelo['c_rate_descarga'], LUT_path=modelo['LUT'])

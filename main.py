@@ -17,7 +17,7 @@ from pymoo.operators.mutation.pm import PM
 from pymoo.termination import get_termination
 import pickle
 
-from simulation_sem_filtro import Simulation
+from simulation import Simulation
 
 modelos_bateria = {
     0: {
@@ -35,8 +35,8 @@ modelos_bateria = {
         "vida_ciclos": 4000,
         "SOC_inicial": 20,
         "R_cell": 0.7e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_batt.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT": "data\\LUT_LFP_40Ah.csv",
+        "LUT_saude": "data\\LUT_saude_sint_LFP40.csv"
     },
     1: {
         "nome": "LFP_60Ah",                 #Genérico para teste
@@ -53,8 +53,8 @@ modelos_bateria = {
         "vida_ciclos": 2000,  
         "SOC_inicial": 20,
         "R_cell": 1e-3, # Ohms, resistência interna da célula
-        "LUT": "data\\LUT_60Ah.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT": "data\\LUT_LFP_60Ah.csv",
+        "LUT_saude": "data\\LUT_saude_sint_LFP60.csv"
     },
     2: {
         "nome": "Na_50Ah",                 #Genérico para teste
@@ -72,7 +72,7 @@ modelos_bateria = {
         "SOC_inicial": 20,
         "R_cell": 0.5e-3, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_Na_50Ah.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT_saude": "data\\LUT_saude_sint_Na50_DOD90.csv"
     },
     3: {
         "nome": "LTO_Yinlong_23Ah",                 #Genérico para teste
@@ -90,7 +90,7 @@ modelos_bateria = {
         "SOC_inicial": 20,
         "R_cell": 0.29e-3, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_LTO_Yinlong_23Ah.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT_saude": "data\\LUT_saude_sint_Yinlong_LTO_25_TESTE.csv"
     },
     4: {
         "nome": "Plannano_LTO_40",                 #Genérico para teste
@@ -126,7 +126,7 @@ modelos_bateria = {
         "SOC_inicial": 20,
         "R_cell": 0.266e-3, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_LFP_Neopwr_102Ah.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT_saude": "data\\LUT_saude_sint_Neopwr_102_3_TESTE.csv"
     },
     6: {
         "nome": "Na_HINA_200Ah",                 #Genérico para teste
@@ -144,7 +144,7 @@ modelos_bateria = {
         "SOC_inicial": 20,
         "R_cell": 0.25, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_Na_HINA_200Ah.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT_saude": "data\\LUT_saude_sint_HINA_2_TESTE.csv"
     }
 }
 

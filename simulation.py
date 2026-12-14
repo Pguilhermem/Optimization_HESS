@@ -31,6 +31,8 @@ class Simulation():
         self._p_aux_reject = []
         
         self._p_reject = []
+        self._p_reject_charge = []
+        self._p_reject_discharge = []
 
         self._batt_aux = Batt()
         self._batt = Batt()
@@ -177,78 +179,94 @@ class Simulation():
         plt.show()
 
     def simulate(self, data: str, sheet: str, fc:float) -> None:
-        """Executa simulação
-        :param str data: Caminho para arquivo de dados
-        :param str sheet: Nome da planilha
-        :param float threshold: Limiar de potência para distribuição (kW)p
-        """
-        data = pd.read_excel(data, sheet_name=sheet)
-        data["Time"] = range(0, len(data))
-        if sheet == "Dados":            powers = data['Traction Power'] - data["Braking Power"]
-        if sheet == "Log":
-            try:
-                powers = (data['fa00_altoutvolts'] * data['fa08_m2amps']) / 1000
-            except:
-                powers = (data['ai_11_altoutvolts'] * data['ai_04_m2amps']) / 1000
-        
-        self._idle_upper_nodemand_s = 0
-        self._discharge_started_by_timer = False
-        tempo = data["Time"].to_numpy()
-        power_bat, power_bat_aux = self.supervisory_control(powers, tempo, fc)
-        # Simulação
-        for i, power in enumerate(powers):
-            
-            # Atualiza bateria
-            i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat[i])
-            SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual, p_batt_terminal = self._batt.updateEnergy(i_bat, 1)
-            p_bat_reject = p_bat_reject_1 + p_bat_reject_2
-            
-            # Atualiza bateria auxiliar
-            i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_bat_aux[i])
-            SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual, p_aux_terminal = self._batt_aux.updateEnergy(i_aux, 1)
-            p_aux_reject = p_aux_reject_1 + p_aux_reject_2
-
-            # Fluxo entre os elementos armazenadores de potência
+            """Executa simulação
+            :param str data: Caminho para arquivo de dados
+            :param str sheet: Nome da planilha
+            :param float threshold: Limiar de potência para distribuição (kW)p
             """
-            if self._uc_params["Np"] == 0:
-                p_bat_reject = p_bat_reject + p_uc_reject
-                p_uc_reject = 0
-
-            if self._batt_params["Np"] == 0:
-                p_uc_reject = p_uc_reject + p_bat_reject
-                p_bat_reject = 0
-            """
-
-            p_reject = p_bat_reject + p_aux_reject
-
-            if self._hysteresis_flag == 1 and self._batt_aux._Np != 0:
-                if self._aux_hyst_mode == "idle":
-                    if SoC_aux >= self.upper_limit:
-                        self._aux_hyst_mode = "discharge_aux"
-                    elif SoC_aux <= self.lower_limit:
-                        self._aux_hyst_mode = "charge_aux"
-
+    
+            data = pd.read_excel(data, sheet_name=sheet)
+            data["Time"] = range(0, len(data))
+            if sheet == "Dados":            powers = data['Traction Power'] - data["Braking Power"]
+            if sheet == "Log":
+                try:
+                    powers = (data['fa00_altoutvolts'] * data['fa08_m2amps']) / 1000
+                except:
+                    powers = (data['ai_11_altoutvolts'] * data['ai_04_m2amps']) / 1000
             
-            # Armazena resultados (p_batt_actual e p_uc_actual em W para balanço exato com o barramento)
-            self._SoC.append(SoC)
-            self._p_batt.append(p_batt_actual)  # Potência efetivamente trocada no passo (W)
-            self._p_batt_terminal.append(p_batt_terminal)
-            self._v_banco_bat.append(v_banco_bat)
-            self._i_bat.append(i_bat)
-            self._p_bat_reject.append(p_bat_reject)
-
-            self._SoC_aux.append(SoC_aux)
-            self._p_aux.append(p_aux_actual)  # Potência efetivamente trocada no passo (W)
-            self._p_aux_terminal.append(p_aux_terminal)
-            self._i_aux.append(i_aux)
-            self._v_banco_aux.append(v_banco_aux)
-            self._p_aux_reject.append(p_aux_reject)
-
-            self._p_reject.append(p_reject)
-
-        # Plota resultados
-        # print(self._SoC_UC)                                     # APAGAR DEPOIS
-        # self.plot_results(data["Time"])
+            self._idle_upper_nodemand_s = 0
+            self._discharge_started_by_timer = False
+            tempo = data["Time"].to_numpy()
+            power_bat, power_bat_aux = self.supervisory_control(powers, tempo, fc)
+            # Simulação
+            for i, power in enumerate(powers):
+                requested_power = power_bat[i] + power_bat_aux[i]
+    
+                # Atualiza bateria
+                i_bat, p_bat_reject_1 = self._batt.setCurrent(power_bat[i])
+                SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual, p_batt_terminal = self._batt.updateEnergy(i_bat, self._dt)
+                p_bat_reject = p_bat_reject_1 + p_bat_reject_2
+                
+                # Atualiza bateria auxiliar
+                power_aux_requested = requested_power - p_batt_terminal
+                i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_aux_requested)
+                SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual, p_aux_terminal = self._batt_aux.updateEnergy(i_aux, self._dt)
+                p_aux_reject = p_aux_reject_1 + p_aux_reject_2
+    
+                # Fluxo entre os elementos armazenadores de potência
+                """
+                if self._uc_params["Np"] == 0:
+                    p_bat_reject = p_bat_reject + p_uc_reject
+                    p_uc_reject = 0
+    
+                if self._batt_params["Np"] == 0:
+                    p_uc_reject = p_uc_reject + p_bat_reject
+                    p_bat_reject = 0
+                """
+    
+                p_reject = (
+                    requested_power - p_batt_terminal - p_aux_terminal
+                ) / 1000
+                if requested_power < 0:
+                    p_reject_charge = max(-p_reject, 0.0)
+                    p_reject_discharge = 0.0
+                elif requested_power > 0:
+                    p_reject_charge = 0.0
+                    p_reject_discharge = max(p_reject, 0.0)
+                else:
+                    p_reject_charge = 0.0
+                    p_reject_discharge = 0.0
+    
+                if self._hysteresis_flag == 1 and self._batt_aux._Np != 0:
+                    if self._aux_hyst_mode == "idle":
+                        if SoC_aux >= self.upper_limit:
+                            self._aux_hyst_mode = "discharge_aux"
+                        elif SoC_aux <= self.lower_limit:
+                            self._aux_hyst_mode = "charge_aux"
+    
+                
+                # Armazena resultados (p_batt_actual e p_uc_actual em W para balanço exato com o barramento)
+                self._SoC.append(SoC)
+                self._p_batt.append(p_batt_actual)  # Potência efetivamente trocada no passo (W)
+                self._p_batt_terminal.append(p_batt_terminal)
+                self._v_banco_bat.append(v_banco_bat)
+                self._i_bat.append(i_bat)
+                self._p_bat_reject.append(p_bat_reject)
+    
+                self._SoC_aux.append(SoC_aux)
+                self._p_aux.append(p_aux_actual)  # Potência efetivamente trocada no passo (W)
+                self._p_aux_terminal.append(p_aux_terminal)
+                self._i_aux.append(i_aux)
+                self._v_banco_aux.append(v_banco_aux)
+                self._p_aux_reject.append(p_aux_reject)
+    
+                self._p_reject.append(p_reject)
+                self._p_reject_charge.append(p_reject_charge)
+                self._p_reject_discharge.append(p_reject_discharge)
+    
+            # Plota resultados
+            # print(self._SoC_UC)                                     # APAGAR DEPOIS
+            # self.plot_results(data["Time"])
         
 
     def supervisory_control(self, power: np.ndarray, tempo: np.ndarray, fc: float) -> tuple[np.ndarray, np.ndarray]:
@@ -264,6 +282,9 @@ class Simulation():
         tempo = np.asarray(tempo, dtype=float)
         if fc <= 0:
             raise ValueError("A frequência de corte deve ser positiva.")
+        if len(power) != len(tempo):
+            raise ValueError("Power e tempo devem possuir o mesmo tamanho.")
+
         if self._batt_aux._Np == 0:
             self._aux_hyst_mode_vector.extend(["idle"] * len(power))
             return power, np.zeros_like(power)
@@ -401,7 +422,9 @@ class Simulation():
             'i_aux': self._i_aux,
             'p_aux_terminal': self._p_aux_terminal,
             'p_aux_reject': self._p_aux_reject,
-            'p_reject': self._p_reject
+            'p_reject': self._p_reject,
+            'p_reject_charge': self._p_reject_charge,
+            'p_reject_discharge': self._p_reject_discharge
         }
         
         df = pd.DataFrame(data)
@@ -496,7 +519,7 @@ if __name__ == "__main__":
                            C_rate_descarga =   params_batt_aux["C_descarga"],
                            LUT_path= params_batt_aux["LUT"])
     
-    sim.simulate(data, sheet)
+    sim.simulate(data, sheet, 0.01)
 
 
     fig_width_cm = 24/2.4
