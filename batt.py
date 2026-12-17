@@ -85,6 +85,15 @@ class Batt():
             # Configura DoD padrão de 20% se não especificado
             self.setDoD(0.8)
 
+        if self._Np == 0:
+            self._SoC = 0.0
+            self._SoC_Energy = 0.0
+            self._min_SoC = 0.0
+            self._max_SoC = 0.0
+            self._v_cel = 0.0
+            self._v_ocv = 0.0
+            self._v_banco = 0.0
+
     def LUT(self, SoC: float, LUT_path: str) -> float:
         """
         Calcula a tensão da bateria de acordo com o SoC usando interpolação
@@ -118,6 +127,14 @@ class Batt():
             if self._Nm is None or self._Nm <= 0:
                 raise ValueError("Nm deve ser um número positivo.")
 
+            if self._Np == 0:
+                self._SoC = 0.0
+                self._SoC_Energy = 0.0
+                self._v_cel = 0.0
+                self._v_ocv = 0.0
+                self._v_banco = 0.0
+                return
+
             self._v_cel = self.LUT(self._SoC, self._LUT_path)
             self._v_ocv = self._v_cel * self._Ns * self._Nm
 
@@ -143,17 +160,16 @@ class Batt():
         """
     
         if self._Np == 0:
-            i_sat = 0
-            p_reject = power / 1000
-        else:
-            delta = self._v_ocv**2 - 4 * self._r_banco * power
-            if delta < 0:
-                delta = 0.0  # Evita raiz de número negativo (saturação de potência)
-            i = (self._v_ocv - np.sqrt(delta)) / (2 * self._r_banco)  # Corrente calculada usando a equação quadrática
-            i_sat = np.clip(i, -self._C_rate_carga * self._Np * self._C, self._C_rate_descarga * self._Np * self._C)       # Limita corrente usando taxa C
-            v_banco = self._v_ocv - self._r_banco * i_sat                                                 # Cálcula tensão do banco                          # Calcula corrente rejeitada
-            p_aceitavel = v_banco * i_sat
-            p_reject = (power - p_aceitavel) / 1000                                                      # Calcula potência rejeitada
+            return 0.0, 0.0
+
+        delta = self._v_ocv**2 - 4 * self._r_banco * power
+        if delta < 0:
+            delta = 0.0  # Evita raiz de número negativo (saturação de potência)
+        i = (self._v_ocv - np.sqrt(delta)) / (2 * self._r_banco)  # Corrente calculada usando a equação quadrática
+        i_sat = np.clip(i, -self._C_rate_carga * self._Np * self._C, self._C_rate_descarga * self._Np * self._C)       # Limita corrente usando taxa C
+        v_banco = self._v_ocv - self._r_banco * i_sat                                                 # Cálcula tensão do banco                          # Calcula corrente rejeitada
+        p_aceitavel = v_banco * i_sat
+        p_reject = (power - p_aceitavel) / 1000                                                      # Calcula potência rejeitada
         return i_sat, p_reject
 
     def getTotalEnergy(self) -> float:
@@ -178,8 +194,11 @@ class Batt():
         """
         # Calcula variação de energia
         if self._Np == 0:
-            self.SoC = 0
+            self._SoC = 0.0
+            self._SoC_Energy = 0.0
+            self._v_cel = 0.0
             self._v_ocv = 0
+            self._v_banco = 0.0
             p_reject = 0
             i_bat = 0
             p_actual = 0.0

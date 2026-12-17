@@ -20,7 +20,7 @@ def Nova_LUT(Saude_i, Saude_final, vida):
 
     return data
 
-vida = 1500
+vida = 2500
 Saude_i = 100
 Saude_final = 80
 

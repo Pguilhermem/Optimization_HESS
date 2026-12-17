@@ -207,11 +207,21 @@ class Simulation():
                 SoC, v_banco_bat, p_bat_reject_2, i_bat, p_batt_actual, p_batt_terminal = self._batt.updateEnergy(i_bat, self._dt)
                 p_bat_reject = p_bat_reject_1 + p_bat_reject_2
                 
-                # Atualiza bateria auxiliar
-                power_aux_requested = requested_power - p_batt_terminal
-                i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_aux_requested)
-                SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual, p_aux_terminal = self._batt_aux.updateEnergy(i_aux, self._dt)
-                p_aux_reject = p_aux_reject_1 + p_aux_reject_2
+                # Atualiza bateria auxiliar apenas se houver ramos instalados.
+                if self._batt_aux._Np == 0:
+                    (
+                        SoC_aux,
+                        v_banco_aux,
+                        p_aux_reject,
+                        i_aux,
+                        p_aux_actual,
+                        p_aux_terminal,
+                    ) = self._batt_aux.updateEnergy(0.0, self._dt)
+                else:
+                    power_aux_requested = requested_power - p_batt_terminal
+                    i_aux, p_aux_reject_1 = self._batt_aux.setCurrent(power_aux_requested)
+                    SoC_aux, v_banco_aux, p_aux_reject_2, i_aux, p_aux_actual, p_aux_terminal = self._batt_aux.updateEnergy(i_aux, self._dt)
+                    p_aux_reject = p_aux_reject_1 + p_aux_reject_2
     
                 # Fluxo entre os elementos armazenadores de potência
                 """

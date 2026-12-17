@@ -1,7 +1,7 @@
-Número de modulos de baterias: 22
+Número de modulos de baterias: 27
 Número de baterias em paralelo: 1
-Número de modulos de supercapacitores: 20
-Número de supercapacitores em paralelo: 3
-Valor de frequência de corte do fitro: 0.005 Hz 
-Volume máximo: 0.84 L
-VPL (Valor Presente Líquido): R$ 4,833,149.23
+Número de modulos de supercapacitores: 26
+Número de supercapacitores em paralelo: 0
+Valor de frequência de corte do fitro: 0.014 Hz 
+Volume máximo: 0.96 L
+VPL (Valor Presente Líquido): R$ 1,626,087.23

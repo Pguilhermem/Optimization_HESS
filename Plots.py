@@ -114,6 +114,7 @@ except:
 print("\nBaterias da solução ótima:")
 print(f"  Principal: {modelos_bateria[best_modelo_b]['nome']}")
 print(f"  Auxiliar: {modelos_bateria[best_modelo_aux]['nome']}")
+print(f"  Frequência de corte: {best_f_corte:.3f} Hz")
 print(f"  Perfil de potência: {arquivo}")
 
 # Rodar a simulação para a melhor solução
@@ -365,7 +366,7 @@ plt.show(block=False)
 # ---------------------------------------------- Comparação entre a potência do diesel e a gerenciada ------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------------------------------------
 plt.figure(figsize=(fig_width_cm, fig_height_cm/1.5))
-p_rej_total = np.array(sim._p_bat_reject) + np.array(sim._p_aux_reject)
+p_rej_total = np.array(sim._p_reject)
 # Potência medida do sistema (entrada)
 
 

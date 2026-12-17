@@ -108,7 +108,7 @@ modelos_bateria = {
         "SOC_inicial": 20,
         "R_cell": 0.3e-3, # Ohms, resistência interna da célula
         "LUT": "data\\LUT_Plannano_LTO_40.csv",
-        "LUT_saude": "data\\LUT_saude_batt.csv"
+        "LUT_saude": "data\\LUT_saude_sint_Plannano_LTO.csv"
     },
     5: {
         "nome": "LFP_Neopwr_102Ah",
@@ -237,8 +237,8 @@ min_Np_b = 0                                                        # Número m�
 max_Np_b = 8                                                       # Número máximo de ramos
 
 #Frequência de Corte
-max_fc = 50 #mHz
-min_fc = 5 #mHz
+max_fc = 30 #mHz
+min_fc = 1 #mHz
 
 i_SoC_Bat = 20
 i_SoC_aux = 3
@@ -252,9 +252,9 @@ volume_maximo = (np.pi * (26/2)**2 * 65 * 1e-9) * 41000             # Volume má
 SoC_aux_ref = 50
 BH = 0.5
 Taxa = 0.5
-arquivo2 = "UMAX_18-10-24.xlsx"
-arquivo = "CR-3112_28-09-24_AGGREGATED.xlsx"
-arquivo3 = "AGREGADOR ANALYSIS.xlsx"
+arquivo1 = "UMAX_18-10-24.xlsx"
+arquivo2 = "CR-3112_28-09-24_AGGREGATED.xlsx"
+arquivo = "AGREGADOR ANALYSIS.xlsx"
 diretorio_figuras = "Figuras/" + arquivo.split(".")[0]
 data = "data/" + arquivo
 sheet = "Log"
