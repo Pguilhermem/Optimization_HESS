@@ -1,7 +1,7 @@
-Número de modulos de baterias: 28
-Número de baterias em paralelo: 4
-Número de modulos de supercapacitores: 14
-Número de supercapacitores em paralelo: 3
-Valor limiar de potência: 1600 kW
-Volume Ocupado: 1,401.34 L 
-VPL (Valor Presente Líquido): R$ 12,217,613.51
+Número de modulos de baterias: 26
+Número de baterias em paralelo: 2
+Número de modulos de supercapacitores: 28
+Número de supercapacitores em paralelo: 1
+Valor de frequência de corte do fitro: 0.026 Hz 
+Volume máximo: 1.20 L
+VPL (Valor Presente Líquido): R$ 3,151,324.72
