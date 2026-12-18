@@ -52,12 +52,15 @@ def auditar(p, bs, x, e0):
     return dict(x=x, e=e, bat=bat, conv=conv)
 
 
-def causal(p, bs, regra, fc):
+def causal(p, bs, regra, fc, teto_descarga=1.):
     """Usa apenas o estado atual e a demanda presente. Passo fixo de um segundo."""
     if regra not in ("LPF", "PROP", "MIN", "MIN_BAT") or not 0 < fc < .5:
         raise ValueError("Regra ou frequência inválida")
+    if not 0 < teto_descarga <= 1:
+        raise ValueError("Fração de descarga fora de (0,1]")
     cap = np.array([b.cap for b in bs])
     lim = np.array([b.lim for b in bs])
+    teto = teto_descarga*lim.sum()
     razao = lim[0]/lim.sum()
     alfa = 1-np.exp(-2*np.pi*fc)
     # Inicialização do filtro na solução periódica por aquecimento.
@@ -86,7 +89,7 @@ def causal(p, bs, regra, fc):
             curvas = [b.carga if car else b.descarga for b in bs]
             maxq = [np.interp(b.cap-e[i] if car else e[i], curvas[i], b.q)
                     for i, b in enumerate(bs)]
-            total = min(abs(pk), sum(maxq))
+            total = min(abs(pk) if car else min(pk, teto), sum(maxq))
             if regra in ("MIN", "MIN_BAT"):
                 falta, q = total, [0., 0.]
                 for _, i, base, largura in ordem:
@@ -126,7 +129,8 @@ def offline(p, bs):
     ub = np.r_[np.tile([np.diff(b.q) for b in bs], (t, 1)).ravel(),
                np.tile([b.cap for b in bs], t)]
     custo = np.r_[np.repeat(-(p > 0).astype(float), 2*m), np.zeros(2*t)]
-    sol = linprog(custo, A_ub=B, b_ub=abs(p), A_eq=A, b_eq=np.zeros(2*t),
+    rhs = np.zeros(2*t)
+    sol = linprog(custo, A_ub=B, b_ub=abs(p), A_eq=A, b_eq=rhs,
                   bounds=np.column_stack([np.zeros_like(ub), ub]), method="highs")
     if not sol.success:
         raise RuntimeError(sol.message)

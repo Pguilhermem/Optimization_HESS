@@ -71,3 +71,11 @@ class TestIC(unittest.TestCase):
 
     def test_volume(self):
         self.assertLessEqual(sum(b.litros for b in self.bs),self.cfg["volume_l"])
+
+    def test_teto_so_na_descarga(self):
+        p = np.array([-500.,1000.,1000.,1000.])
+        r = causal(p,self.bs,"MIN",.014,.25)
+        self.assertAlmostEqual(r["x"][0].sum(),-500)
+        self.assertLessEqual(r["x"].sum(axis=1).max(),.25*sum(b.lim for b in self.bs)+1e-7)
+        with self.assertRaises(ValueError):
+            causal(p,self.bs,"MIN",.014,0)
