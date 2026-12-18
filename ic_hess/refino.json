@@ -1,0 +1,37 @@
+{
+  "volume_l": 1414.926,
+  "fracao_lto": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "janela": 0.6,
+  "fc_hz": 0.014,
+  "segmentos": 16,
+  "barramento_kw": 2000,
+  "celulas": [
+    {
+      "nome": "LFP",
+      "v": 3.2,
+      "ah": 50,
+      "litros": 0.7167,
+      "r_mohm": 0.7,
+      "taxa": 3,
+      "b": 0.012,
+      "c": 0.022
+    },
+    {
+      "nome": "LTO",
+      "v": 2.3,
+      "ah": 40,
+      "litros": 0.7013,
+      "r_mohm": 1.0,
+      "taxa": 6,
+      "b": 0.017,
+      "c": 0.014
+    }
+  ],
+  "escalas_conversao": [
+    1
+  ]
+}
