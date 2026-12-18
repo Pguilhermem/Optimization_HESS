@@ -110,7 +110,7 @@ def causal(p, bs, regra, fc, teto_descarga=1.):
     raise RuntimeError(f"Regime periódico não atingido em {max_ciclos} ciclos")
 
 
-def offline(p, bs):
+def offline(p, bs, teto_lfp=1.):
     """Maximiza entrega à tração. Relaxação LP certificada por replay obrigatório."""
     t = len(p)
     m = len(bs[0].marg)
@@ -128,6 +128,11 @@ def offline(p, bs):
                    shape=(t, n+2*t)).tocsr()
     ub = np.r_[np.tile([np.diff(b.q) for b in bs], (t, 1)).ravel(),
                np.tile([b.cap for b in bs], t)]
+    if not 0 <= teto_lfp <= 1:
+        raise ValueError("Teto de carga LFP fora de [0,1]")
+    # Truncar os segmentos superiores preserva a curva de perdas original.
+    b = bs[0]
+    ub[idx[p < 0, 0, :]] = np.clip(teto_lfp*b.lim-b.q[:-1], 0, np.diff(b.q))
     custo = np.r_[np.repeat(-(p > 0).astype(float), 2*m), np.zeros(2*t)]
     rhs = np.zeros(2*t)
     sol = linprog(custo, A_ub=B, b_ub=abs(p), A_eq=A, b_eq=rhs,

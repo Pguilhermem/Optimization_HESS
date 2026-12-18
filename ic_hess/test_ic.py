@@ -79,3 +79,23 @@ class TestIC(unittest.TestCase):
         self.assertLessEqual(r["x"].sum(axis=1).max(),.25*sum(b.lim for b in self.bs)+1e-7)
         with self.assertRaises(ValueError):
             causal(p,self.bs,"MIN",.014,0)
+
+    def test_fronteira_corrente(self):
+        from .corrente import fronteira
+        tab = fronteira(self.p,self.bs,[1., .8, .5, 0.])
+        self.assertAlmostEqual(tab[0]["servico_pct"],100)
+        self.assertAlmostEqual(tab[-1]["pico_carga1_a"],0)
+        for r in tab:
+            self.assertLessEqual(r["pico_carga1_a"],150*r["teto_lfp"]+1e-6)
+        self.assertTrue((np.diff([r["tracao_kwh"] for r in tab]) <= 1e-7).all())
+
+    def test_subida(self):
+        from .subida import comparar, medir, trechos
+        p = np.full(100,800.)
+        self.assertEqual(trechos(p),[(0,100)])
+        a,b,c = [medir(p,self.bs,x) for x in comparar(p,self.bs,.6).values()]
+        self.assertAlmostEqual(a["entrega_kwh"],b["entrega_kwh"])
+        self.assertGreater(c["entrega_kwh"],a["entrega_kwh"])
+        for banco in ["b1","b2"]:
+            self.assertGreater(a[banco+"_rms_c"],b[banco+"_rms_c"])
+            self.assertAlmostEqual(a[banco+"_soc_final"],c[banco+"_soc_final"])

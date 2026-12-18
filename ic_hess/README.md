@@ -29,3 +29,11 @@ Para ajustar o modelo, forneça CSV com cabeçalho `banco,p_pu,perda_pu`, nomes 
 ## Sensibilidade ao momento da descarga
 
 Execute `python -m ic_hess.tempo --saida resultados_ic/tempo.csv`. Mantém MIN e limita só a descarga a uma fração fixa da soma das potências nominais. Repete o ciclo para cada teto. Ganho em kWh refere-se a MIN sem redução. Compare também captura e perdas. Selecionar um teto após observar uma viagem constitui ajuste retrospectivo. Para testar transferência, aplique o valor congelado ao outro perfil sem reajuste.
+
+## Fronteira de corrente de carga
+
+Execute `python -m ic_hess.corrente --saida resultados_ic/corrente.csv`. A cada teto de corrente de carga imposto somente à LFP, o LP maximiza a energia líquida entregue pelo conjunto. Os segmentos superiores são truncados sem redimensionar as portas ou as células. A coluna servico_pct usa como referência OPT sem redução de teto no mesmo perfil, composição e cenário de perdas. Para um serviço externo, selecione o menor teto testado com capacidade de atender à meta. A malha fornece um intervalo para o limiar. Correntes são equivalentes em tensão nominal e não constituem estimativa de envelhecimento. O despacho ótimo pode não ser único.
+
+## Descarga imediata e distribuída
+
+Execute `python -m ic_hess.subida --saida resultados_ic/subida.csv`. Seleciona trechos contínuos acima de 50 kW por pelo menos 50 s. A potência positiva não confirma a inclinação. O ensaio é isolado, com SOC inicial de 50% e janela centrada, partilha proporcional às potências nominais e conversão ×1. A referência entrega o orçamento no início. A segunda política limita cada banco para entregar a mesma energia útil no trecho. A terceira iguala a energia retirada internamente de cada banco e compara a entrega útil. A duração completa é conhecida, logo os tetos são retrospectivos. A taxa C equivale à potência da porta dividida pela energia nominal. SOC é uma aproximação energética. O ensaio não prevê envelhecimento.
